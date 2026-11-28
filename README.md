@@ -120,6 +120,8 @@ python scripts/plot_nstdb_snr.py --results results/benchmark_v1 --out figures/
 python scripts/runtime_table.py results/benchmark_v1
 ```
 
+The paper's further analyses (representation ablation, HRV agreement, timing jitter, streaming, Figure 1) run from one script: `python scripts/paper_analyses.py all --data data --out results/paper_230`. Results for 2.3.0 are in `results/paper_230/`.
+
 Use the pinned versions in `requirements.txt`. Other versions of the competing libraries, WFDB in particular, can change those detectors' results; `MinEl`, `TiTen` and `Fusion` are unaffected. `run_info.json` in the results folder records the library versions, CPU, worker count and wall-clock time of a run.
 
 ## Runtime
