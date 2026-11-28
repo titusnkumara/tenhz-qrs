@@ -1,4 +1,4 @@
-# tenhz-ecg - QRS detection from 10 samples per second
+# tenhz-qrs - QRS detection from 10 samples per second
 
 **Accurate ECG QRS detection from a 10 Hz min-max representation of the signal.**
 
