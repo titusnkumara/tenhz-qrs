@@ -12,8 +12,8 @@ Subcommands (each reads the test databases EDB, NSRDB, QTDB, TWADB, NSTDB with b
   hrv       HRV agreement in 5 min segments (NSRDB, EDB): mean RR, SDNN, RMSSD, pNN50, ln LF, ln HF; one RR-editing
             rule for every beat source (0.3-2.0 s, within 20% of the previous RR); Bland-Altman summary
   jitter    per-beat offset to the reference over matched beats, per-record median removed
-  stream    MinEl, TiTen, Fusion rerun every 2 s on a 30 s + latency buffer (latency 2, 0.5, 5 s), beats committed once
-            older than the latency; test databases and TELE
+  stream    tenhz.Stream (default latency: MinEl 2 s, TiTen 0.5 s, Fusion 5 s) fed in 1 s chunks, against offline
+            detection; F1, RR error and detection time; test databases and TELE
   figure1   Figure 1 (representation) from MITDB 119, 600-606.5 s
 """
 from __future__ import annotations
@@ -22,6 +22,7 @@ import argparse
 import json
 import os
 import sys
+import time
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 
@@ -40,7 +41,7 @@ from tenhz.params import PARAMS  # noqa: E402
 TEST = ["edb", "nsrdb", "qtdb", "twadb", "nstdb"]
 OURS = ["minel", "titen", "fusion"]
 COMPETITORS = ["hamilton2002", "xqrs", "neurokit", "kalidas2017"]
-LATENCY = {"titen": 0.5, "minel": 2.0, "fusion": 5.0}
+from tenhz.stream import LATENCY  # noqa: E402
 A = {}
 
 
@@ -257,18 +258,13 @@ def jitter():
 
 
 # ---------------------------------------------------------------- stream
-def _stream(x, fs, m, lat, hist=30.0, step=2.0):
-    n, out, done, t = len(x), [], 0, int((lat + 10.0) * fs)
-    while True:
-        e = min(n, t)
-        a = max(0, e - int((hist + lat) * fs))
-        d = tenhz.qrs_locations(x[a:e], fs, m) + a
-        cut = n if e == n else e - int(lat * fs)
-        out.append(d[(d >= done) & (d < cut)])
-        done = cut
-        if e == n:
-            return np.unique(np.concatenate(out))
-        t += int(step * fs)
+def _stream(x, fs, m, lat, chunk_s=1.0):
+    """Feed the record to tenhz.Stream in 1 s chunks, as a device would."""
+    st, k, out = tenhz.Stream(fs, m, latency=lat), int(chunk_s * fs), []
+    for i in range(0, len(x), k):
+        out.append(st.push(x[i:i + k]))
+    out.append(st.flush())
+    return np.unique(np.concatenate(out))
 
 
 def _stream_one(job):
@@ -278,11 +274,13 @@ def _stream_one(job):
     msk = (lambda d: d) if mk is None else (lambda d: d[~mk[np.clip(d, 0, len(x) - 1)]])
     rows = []
     for m, lat in LATENCY.items():
-        off = msk(tenhz.qrs_locations(x, fs, m))
-        st = msk(_stream(x, fs, m, lat))
-        for mode, d in (("offline", off), ("stream", st)):
+        t0 = time.perf_counter(); off = tenhz.qrs_locations(x, fs, m); t_off = time.perf_counter() - t0
+        t0 = time.perf_counter(); st = _stream(x, fs, m, lat); t_st = time.perf_counter() - t0
+        off, st = msk(off), msk(st)
+        for mode, d, sec in (("offline", off, t_off), ("stream", st, t_st)):
             rows.append(dict(db=db, record=rec, detector=m, mode=mode, latency_s=lat, **_score(d, ann, fs),
-                             within_10ms=b.match(d, off, b.mround(0.01 * fs))[0], n_offline=len(off)))
+                             within_10ms=b.match(d, off, b.mround(0.01 * fs))[0], n_offline=len(off),
+                             seconds=sec, hours=len(x) / fs / 3600))
     return rows
 
 
@@ -291,6 +289,8 @@ def stream():
     X.to_csv(os.path.join(A["out"], "stream_per_record.csv"), index=False)
     X["set"] = np.where(X.db == "tele", "tele", "test")
     S = _summary(X, ["set", "detector", "mode"])
+    T = X.groupby(["set", "detector", "mode"])[["seconds", "hours"]].sum().reset_index()
+    S["s_per_h"] = (T.seconds / T.hours).values
     S.to_csv(os.path.join(A["out"], "stream.csv"), index=False)
     print(S.round(3).to_string(index=False))
 

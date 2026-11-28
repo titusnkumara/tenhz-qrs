@@ -20,8 +20,9 @@ import numpy as np
 from . import fusion as _fusion
 from .detectors import run_chain
 from .params import PARAMS
+from .stream import Stream
 
-__all__ = ["detect", "qrs_locations", "QRS", "parameters", "warmup", "DETECTORS", "EXPLORATORY", "ALL_DETECTORS"]
+__all__ = ["detect", "qrs_locations", "Stream", "QRS", "parameters", "warmup", "DETECTORS", "EXPLORATORY", "ALL_DETECTORS"]
 __version__ = "2.3.0"
 
 DETECTORS = ("minel", "titen")          # the published detectors

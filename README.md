@@ -45,6 +45,27 @@ locs = tenhz.qrs_locations(ecg, fs=250, detector="titen")
 - Recordings that start with artefact (e.g. rail saturation): handled by default since 2.3.0; `startup="2.2"` reproduces 2.2.0.
 - `detector="fusion"` combines `MinEl` and `TiTen` on a shared 7–32 Hz stream using an RR-plausibility Viterbi decoder and an adaptive per-window switch. Its parameters were tuned on `MITDB` (excluding records `118` and `119`) and `SVDB` only.
 
+## Real-time use
+
+The band-pass filter is zero-phase (`filtfilt`), and `MinEl` and `Fusion` look a few seconds ahead, so `detect` needs the whole recording. `tenhz.Stream` runs the same detector on a sliding buffer instead. Every 2 s it detects on the last 30 s plus the latency, and it returns only beats at least one latency old. Each beat is decided once, from data available at that time. Zero-phase filtering of a finite buffer is exact away from its edges: with 10 s blocks and 0.5 s overlap, filtering block by block gives the same detections as filtering the whole record.
+
+```python
+s = tenhz.Stream(fs=250, detector="titen")   # default latency: TiTen 0.5 s, MinEl 2 s, Fusion 5 s
+for chunk in source:                          # any chunk size
+    new_beats = s.push(chunk)                 # 0-based sample indices, final
+new_beats = s.flush()                         # end of recording
+```
+
+Test set (274 recordings), records fed in 1 s chunks. Detection time is from one run with 8 workers, relative to offline `TiTen` in that run.
+
+| Detector | Latency | F1 offline → stream | RR error MAE offline → stream (ms) | Detection time (offline TiTen = 1×) |
+| :--- | :---: | :---: | :---: | :---: |
+| TiTen | 0.5 s | 99.49 → 99.52 | 4.10 → 4.09 | 1× → 37× |
+| MinEl | 2 s | 99.52 → 99.53 | 4.23 → 4.13 | 1.3× → 45× |
+| Fusion | 5 s | 99.60 → 99.61 | 4.17 → 4.11 | 1.6× → 79× |
+
+Streaming recomputes each buffer, so it costs more than offline detection, but even `Fusion` streams one hour of ECG in about 1.5 s of detection time. On `TELE`, with recordings of 20–40 s, streaming lowers F1 by 0.3 (Fusion), 0.3 (MinEl) and 1.8 (TiTen). Reproduce with `python scripts/paper_analyses.py stream`.
+
 ## Results
 
 Top 7 of 24 detectors (all are shown in Figure 1). Beats are matched within ±150 ms. Results use the default settings.
@@ -158,7 +179,7 @@ If you use `tenhz` in your research, please cite:
 
 ## Changes in 2.3.0
 
-`TiTen` no longer loses recordings that start with rail-saturated signal, which is common with handheld telehealth devices: on `TELE` its F1 rises from 62.49 to 90.82. Its levels now start from a quiet 2 s block of the first 10 s, implausibly large peaks are ignored, and a 5 s watchdog re-initialises the levels. `MinEl` and the `Fusion` decoder are unchanged, and no other database moves by more than 0.1 F1. `startup="2.2"` reproduces 2.2.0.
+`TiTen` no longer loses recordings that start with rail-saturated signal, which is common with handheld telehealth devices: on `TELE` its F1 rises from 62.49 to 90.82. Its levels now start from a quiet 2 s block of the first 10 s, implausibly large peaks are ignored, and a 5 s watchdog re-initialises the levels. `MinEl` and the `Fusion` decoder are unchanged, and no other database moves by more than 0.1 F1. `startup="2.2"` reproduces 2.2.0. 2.3.0 also adds `tenhz.Stream` for real-time use (see [Real-time use](#real-time-use)).
 
 The fix was designed after the `TELE` failure was found, on training data and synthetic clipped starts only. One acceptance rule was relaxed after the result; see [results/startup_230/PREREGISTRATION.md](results/startup_230/PREREGISTRATION.md).
 
