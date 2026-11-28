@@ -23,7 +23,7 @@ from .params import PARAMS
 from .stream import Stream
 
 __all__ = ["detect", "qrs_locations", "Stream", "QRS", "parameters", "warmup", "DETECTORS", "EXPLORATORY", "ALL_DETECTORS"]
-__version__ = "2.3.0"
+__version__ = "2.3.1"
 
 DETECTORS = ("minel", "titen")          # the published detectors
 EXPLORATORY = ("fusion",)                # opt-in: detect(..., "fusion")

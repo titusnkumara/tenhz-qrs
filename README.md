@@ -177,9 +177,13 @@ If you use `tenhz` in your research, please cite:
 }
 ```
 
+## Changes in 2.3.1
+
+Adds `tenhz.Stream` for real-time use with a fixed latency (see [Real-time use](#real-time-use)) and `scripts/paper_analyses.py` with its results in `results/paper_230/`. Detections are unchanged from 2.3.0.
+
 ## Changes in 2.3.0
 
-`TiTen` no longer loses recordings that start with rail-saturated signal, which is common with handheld telehealth devices: on `TELE` its F1 rises from 62.49 to 90.82. Its levels now start from a quiet 2 s block of the first 10 s, implausibly large peaks are ignored, and a 5 s watchdog re-initialises the levels. `MinEl` and the `Fusion` decoder are unchanged, and no other database moves by more than 0.1 F1. `startup="2.2"` reproduces 2.2.0. 2.3.0 also adds `tenhz.Stream` for real-time use (see [Real-time use](#real-time-use)).
+`TiTen` no longer loses recordings that start with rail-saturated signal, which is common with handheld telehealth devices: on `TELE` its F1 rises from 62.49 to 90.82. Its levels now start from a quiet 2 s block of the first 10 s, implausibly large peaks are ignored, and a 5 s watchdog re-initialises the levels. `MinEl` and the `Fusion` decoder are unchanged, and no other database moves by more than 0.1 F1. `startup="2.2"` reproduces 2.2.0.
 
 The fix was designed after the `TELE` failure was found, on training data and synthetic clipped starts only. One acceptance rule was relaxed after the result; see [results/startup_230/PREREGISTRATION.md](results/startup_230/PREREGISTRATION.md).
 
