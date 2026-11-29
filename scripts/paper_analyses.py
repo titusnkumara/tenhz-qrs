@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Paper analyses beyond the main benchmark (tenhz 2.3.0). One script, one output folder.
+"""Paper analyses beyond the main benchmark. One script, one output folder.
 
-    python scripts/paper_analyses.py all --data data --out results/paper_230 --workers 8
+    python scripts/paper_analyses.py all --data data --out results/paper_240 --workers 8
 
 Subcommands (each reads the test databases EDB, NSRDB, QTDB, TWADB, NSTDB with benchmark_three's rules):
   detect    run MinEl, TiTen, Fusion and four competitors (hamilton2002, xqrs, neurokit, kalidas2017) once and save
@@ -366,7 +366,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=["detect", "ablation", "hrv", "jitter", "stream", "figure1", "all"])
     ap.add_argument("--data", default=os.environ.get("TENHZ_DATA") or "data")
-    ap.add_argument("--out", default="results/paper_230")
+    ap.add_argument("--out", default="results/paper_240")
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     A.update(data=a.data, out=a.out, workers=a.workers)

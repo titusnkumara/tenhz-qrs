@@ -1,0 +1,41 @@
+{
+  "wall_clock_min": 4.65,
+  "started": "2026-11-29 23:38:23 +1100",
+  "finished": "2026-11-29 23:43:02 +1100",
+  "workers": 10,
+  "records": 732,
+  "runs": 2196,
+  "methods": [
+    "minel",
+    "titen",
+    "fusion"
+  ],
+  "dbs": [
+    "mitdb",
+    "svdb",
+    "edb",
+    "nsrdb",
+    "qtdb",
+    "twadb",
+    "nstdb",
+    "ltafdb",
+    "tele"
+  ],
+  "cpu": "arm",
+  "logical_cpus": 10,
+  "ram_gb": 32.0,
+  "os": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "tenhz": "2.4.0",
+  "libraries": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "numba": "0.68.1",
+    "pandas": "3.1.1",
+    "wfdb": "5.5.1",
+    "neurokit2": "0.3.0",
+    "py-ecg-detectors": null
+  },
+  "git_commit": "2ce3bc9",
+  "command": "scripts/benchmark_three.py --data ../../data --out ../../res/run_v240 --methods minel titen fusion --workers 10 --dbs mitdb svdb edb nsrdb qtdb twadb nstdb ltafdb tele --save-detections"
+}

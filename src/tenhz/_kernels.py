@@ -263,7 +263,7 @@ def _mround1(x):
 
 @njit(cache=True)
 def _k_titen_main(pk, pl, I, E, TAU, use_time, sig_alpha, rr_start, rr_low, rr_high, sb_mult,
-                  thr_frac, thr_sig, thr_noise, thr_sig_r, thr_noise_r, wd, rej=0.0, reinit=0.0):
+                  thr_frac, thr_sig, thr_noise, thr_sig_r, thr_noise_r, wd, rej=0.0, reinit=0.0, wide_s=0.0):
     n = len(E); ni = len(I)
     t_fire = -np.inf; t_last = -np.inf     # watchdog: last time it fired / last reference time
     wmax = 0.0; wmax_r = 0.0               # largest candidate peaks since the last accepted beat or watchdog firing
@@ -352,18 +352,22 @@ def _k_titen_main(pk, pl, I, E, TAU, use_time, sig_alpha, rr_start, rr_low, rr_h
         ar, kr = _raw_peak(E, n, pli)
         if pki >= thr_sig:
             skip = False
-            if nq >= 3:
-                bw = 1
+            if nq >= 3 and wide_s >= 0:
+                bw = 1; kb = pli
                 for k in range(pli - 1, max(0, pli - 10) - 1, -1):
                     if I[k] < 0.5 * thr_sig:
                         break
-                    bw += 1
-                fw = 1
+                    bw += 1; kb = k
+                fw = 1; kf = pli
                 for k in range(pli + 1, min(ni - 1, pli + 10) + 1):
                     if I[k] < 0.5 * thr_sig:
                         break
-                    fw += 1
-                if bw > 3 and fw > 3:
+                    fw += 1; kf = k
+                if wide_s > 0 and use_time:     # width in seconds (2.4): time above half threshold on each side
+                    wide = (TAU[pli] - TAU[kb] > wide_s) and (TAU[kf] - TAU[pli] > wide_s)
+                else:                           # 2.3: more than 3 stream samples on each side
+                    wide = bw > 3 and fw > 3
+                if wide:
                     skip = True
                     noise_lev_r = noise_alpha * ar + noise_memory * noise_lev_r
                     noise_lev = noise_alpha * pki + noise_memory * noise_lev

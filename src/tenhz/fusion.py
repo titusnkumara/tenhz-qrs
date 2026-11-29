@@ -22,12 +22,12 @@ FUSION_2_1 = {
     "amp_hi": 0.0,
 }
 
-# 2.2 decoder (default). two_pass: the local median RR comes from a first decoding instead of from agreed MinEl beats
+# 2.2/2.3 decoder. two_pass: the local median RR comes from a first decoding instead of from agreed MinEl beats
 # only (in disagreement stretches the agreed-beat median is about twice the true RR, so true beats were skipped).
 # amp_lo / amp_hi: score penalty per unit |log| for candidates smaller / larger than the local beat amplitude.
 # All eight values tuned jointly on MITDB (without 118, 119) + SVDB, clean and with synthetic noise
 # (scripts/optimize_fusion.py regimes, seed 42), pooled F1 at +/-150 ms; no test or held-out database was used.
-FUSION = {
+FUSION_2_3 = {
     "band": (7, 32),
     "agree_s": 0.07348387325273786,
     "w_single": 0.7298600541334451,
@@ -38,8 +38,27 @@ FUSION = {
     "two_pass": True,
     "amp_lo": 0.7213747196579091,
     "amp_hi": 0.061795243350803886,
+    "branch_titen": {},
 }
 
+
+# 2.4 decoder (default). TiTen inside Fusion runs without its width test (branch_titen, wide_s = -1), so it passes the
+# closely spaced beats of fast rhythms; the decoder decides which to keep. The eight decoder values were retuned on MITDB
+# (without 118, 119) + SVDB: clean, 12/6/0/-3 dB synthetic noise, and the clean records with the sampling rate declared
+# 1.25-1.5x the true rate (fast beats). Standalone MinEl and TiTen are unchanged. params=FUSION_2_3 reproduces 2.3.x.
+FUSION = {
+    "band": (7, 32),
+    "agree_s": 0.08437694101250946,
+    "w_single": 0.6039859409823402,
+    "lam": 0.7981642843573196,
+    "start_pen": 2.1812188870727036,
+    "win_s": 6.757683959128797,
+    "thr": 0.02427838987963767,
+    "two_pass": True,
+    "amp_lo": 1.2090316069272837,
+    "amp_hi": 0.1530265544958588,
+    "branch_titen": {"wide_s": -1.0},
+}
 
 def pair_flags(a, b, w):
     """Which entries of a and b fusion_explore.pair matches (one-to-one within
@@ -122,8 +141,8 @@ def run_chain(x, fs, snap=True, recover=True, params=None, startup="robust"):
     val, idx = minmax_stream(xf, fs, 10)
     tsec = (idx + 1) / fs
     lm = minel_detect(val, 10, PARAMS["minel"]["params"], tsec)[0]
-    lt = titen_detect(val, 10, dict(PARAMS["titen"]["params"], wd_s=RECOVER_S) if recover else PARAMS["titen"]["params"], tsec,
-                      startup)[0]
+    pt_ = dict(PARAMS["titen"]["params"], **P.get("branch_titen", {}))
+    lt = titen_detect(val, 10, dict(pt_, wd_s=RECOVER_S) if recover else pt_, tsec, startup)[0]
     pol = 1
     if snap:
         lm, pol = snap_to_r(val, lm, tsec)

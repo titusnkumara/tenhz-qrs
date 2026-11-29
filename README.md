@@ -62,7 +62,7 @@ Streaming against offline detection on the test set (274 recordings), records fe
 | :--- | :---: | :---: | :---: |
 | TiTen | 0.5 s | +0.03 | −0.01 |
 | MinEl | 2 s | +0.00 | −0.10 |
-| Fusion | 5 s | +0.01 | −0.06 |
+| Fusion | 5 s | +0.00 | −0.07 |
 
 Reproduce with `python scripts/paper_analyses.py stream`.
 
@@ -70,7 +70,7 @@ Reproduce with `python scripts/paper_analyses.py stream`.
 
 Top 7 of 24 detectors (all are shown in Figure 1). Beats are matched within ±150 ms. Results use the default settings.
 
-**Version:** accuracy results and figures are for 2.3.0 (see [Changes in 2.3.0](#changes-in-230)). Runtimes, here and in [Runtime](#runtime), are from the 2.2.0 run at commit `c83dc21`; the 2.3.0 change adds under 1%.
+**Version:** accuracy results and figures are for 2.4.0 (see [Changes in 2.4.0](#changes-in-240)). Runtimes, here and in [Runtime](#runtime), are from the 2.2.0 run at commit `c83dc21`; later changes alter detection time by less than 3%.
 
 - **Test set:** 274 recordings (`EDB`, `NSRDB`, `QTDB`, `TWADB`, `NSTDB`).
 - **Held out:** `LTAFDB`, 84 recordings, 1,961 h; `TELE` (telehealth ECG, dry handheld electrodes, Khamis et al. 2016), 250 recordings, 2 h, scored outside its visual artefact mask.
@@ -80,7 +80,7 @@ Top 7 of 24 detectors (all are shown in Figure 1). Beats are matched within ±15
 
 | Detector | Test F1 (%) | LTAFDB F1 (%) | TELE F1 (%) | RR error MAE / RMSE (ms) | Runtime (TiTen = 1×) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Fusion (10 Hz)** | **99.60** | **99.05** | **94.85** | **4.2 / 8.7** | **2.3×** |
+| **Fusion (10 Hz)** | **99.59** | **99.07** | **95.40** | **4.2 / 8.8** | **2.3×** |
 | **MinEl (10 Hz)** | **99.52** | **98.95** | **94.20** | **4.2 / 9.5** | **1.7×** |
 | **TiTen (10 Hz)** | **99.49** | **98.70** | **90.82** | **4.1 / 8.9** | **1.0×** |
 | hamilton2002 | 99.39 | 98.61 | 59.37 | 10.3 / 18.0 | 53× |
@@ -88,7 +88,7 @@ Top 7 of 24 detectors (all are shown in Figure 1). Beats are matched within ±15
 | emrich2023 | 99.35 | 98.27 | 74.93 | 4.5 / 9.6 | 107× |
 | WFDB `gqrs` | 99.04 | 97.37 | 95.30 | 4.7 / 9.9 | 317× |
 
-On `TELE` three competitors outside this top 7 score higher than the 10 Hz detectors: neurokit 96.24, khamis2016 96.05 (the detector written for this database) and WFDB `gqrs` 95.30. The matched filter (py-ecg-detectors) has no `TELE` result.
+On `TELE` two competitors outside this top 7 score higher than `Fusion`: neurokit 96.24 and khamis2016 96.05 (the detector written for this database). Neither difference, nor the one to WFDB `gqrs` (95.30), is significant. The matched filter (py-ecg-detectors) has no `TELE` result.
 
 **Figure 1:** all 24 detectors.
 - **A:** F1 on each of the 9 databases and the pooled test set.
@@ -107,7 +107,7 @@ On `TELE` three competitors outside this top 7 score higher than the 10 Hz detec
   <img src="figures/fig_speed_accuracy_cleansweep.png" alt="Speed-accuracy trade-off and paired comparison" width="100%">
 </p>
 
-**Figure 3:** F1 against noise level on `NSTDB` (records 118 and 119 with added electrode-motion noise, 24 to −6 dB SNR), all 24 detectors. The dashed line is the best F1 any detector reaches at each noise level. `Fusion` is within 1.7 F1 points of it at every level and matches it at 24, 12 and −6 dB.
+**Figure 3:** F1 against noise level on `NSTDB` (records 118 and 119 with added electrode-motion noise, 24 to −6 dB SNR), all 24 detectors. The dashed line is the best F1 any detector reaches at each noise level. `Fusion` is within 1.7 F1 points of it at every level and matches it at −6 dB.
 
 <p align="center">
   <img src="figures/fig_nstdb_snr.png" alt="F1 against noise level on NSTDB" width="100%">
@@ -141,7 +141,7 @@ python scripts/plot_nstdb_snr.py --results results/benchmark_v1 --out figures/
 python scripts/runtime_table.py results/benchmark_v1
 ```
 
-The paper's further analyses (representation ablation, HRV agreement, timing jitter, streaming, Figure 1) run from one script: `python scripts/paper_analyses.py all --data data --out results/paper_230`. Results for 2.3.0 are in `results/paper_230/`.
+The paper's further analyses (representation ablation, HRV agreement, timing jitter, streaming, Figure 1) run from one script: `python scripts/paper_analyses.py all --data data --out results/paper_240`. Results for 2.4.0 are in `results/paper_240/` (2.3.0: `results/paper_230/`).
 
 Use the pinned versions in `requirements.txt`. Other versions of the competing libraries, WFDB in particular, can change those detectors' results; `MinEl`, `TiTen` and `Fusion` are unaffected. `run_info.json` in the results folder records the library versions, CPU, worker count and wall-clock time of a run.
 
@@ -176,6 +176,19 @@ If you use `tenhz` in your research, please cite:
   year    = {2026}
 }
 ```
+
+## Changes in 2.4.0
+
+`Fusion` finds more beats at high heart rates: above 180 bpm its sensitivity rises from 84.29% to 87.25% (PPV 99.05%).
+Inside `Fusion`, `TiTen` now runs without its width test, and the decoder was retuned on the training databases (clean,
+synthetic noise, and time-compressed copies for fast beats). Standalone `MinEl` and `TiTen` are unchanged, and no
+database loses more than 0.1 F1. `tenhz.fusion.run_chain(ecg, fs, params=tenhz.fusion.FUSION_2_3)` reproduces 2.3.x.
+Design record: [results/fusion_240/DESIGN.md](results/fusion_240/DESIGN.md).
+
+| Detector | Test F1 | LTAFDB F1 | TELE F1 | Se >180 bpm |
+| :--- | :---: | :---: | :---: | :---: |
+| **Fusion 2.4.0** | **99.59** | **99.07** | **95.40** | **87.25** |
+| Fusion 2.3.1 | 99.60 | 99.05 | 94.85 | 84.29 |
 
 ## Changes in 2.3.1
 

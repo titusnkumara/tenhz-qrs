@@ -120,7 +120,8 @@ def titen_detect(ecg, fs, p, tsec, startup="robust"):
                                float(p["searchback_mult"]), float(p["thr_frac"]),
                                thr_sig, thr_noise, thr_sig_r, thr_noise_r, float(p.get("wd_s", 0.0)),
                                STARTUP["reject_mult"] if robust else 0.0,
-                               float(p["init_sig_frac"]) if robust else 0.0)
+                               float(p["init_sig_frac"]) if robust else 0.0,
+                               float(p.get("wide_s", 0.0)))
     if p.get("amp_floor", 0) > 0:
         k = amps >= p["amp_floor"]
         locs, amps = locs[k], amps[k]
