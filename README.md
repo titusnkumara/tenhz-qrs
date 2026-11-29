@@ -73,25 +73,25 @@ Top 7 of 24 detectors (all are shown in Figure 1). Beats are matched within ±15
 **Version:** accuracy results and figures are for 2.4.0 (see [Changes in 2.4.0](#changes-in-240)). Runtimes, here and in [Runtime](#runtime), are from the 2.2.0 run at commit `c83dc21`; later changes alter detection time by less than 3%.
 
 - **Test set:** 274 recordings (`EDB`, `NSRDB`, `QTDB`, `TWADB`, `NSTDB`).
-- **Held out:** `LTAFDB`, 84 recordings, 1,961 h; `TELE` (telehealth ECG, dry handheld electrodes, Khamis et al. 2016), 250 recordings, 2 h, scored outside its visual artefact mask.
+- **Held out:** `LTAFDB`, 84 recordings, 1,961 h; `TELE` (telehealth ECG, dry handheld electrodes, Khamis et al. 2016), 250 recordings, 2 h, scored outside its visual artefact mask. `GUDB` (Glasgow University Database, chest strap; sitting to jogging), 123 recordings, 4.1 h, evaluated once under a [pre-registration](results/gudb_240/PREREGISTRATION.md) ([result](results/gudb_240/RESULT.md)).
 - **RR error:** test set only.
 - **Runtime:** relative to `TiTen`, measured on an Intel Xeon Platinum 8358 @ 2.60 GHz.
 - **Significant:** the 95% paired bootstrap interval of the F1 difference excludes 0 and the Holm-corrected Wilcoxon p-value over records is below 0.05.
 
-| Detector | Test F1 (%) | LTAFDB F1 (%) | TELE F1 (%) | RR error MAE / RMSE (ms) | Runtime (TiTen = 1×) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Fusion (10 Hz)** | **99.59** | **99.07** | **95.40** | **4.2 / 8.8** | **2.3×** |
-| **MinEl (10 Hz)** | **99.52** | **98.95** | **94.20** | **4.2 / 9.5** | **1.7×** |
-| **TiTen (10 Hz)** | **99.49** | **98.70** | **90.82** | **4.1 / 8.9** | **1.0×** |
-| hamilton2002 | 99.39 | 98.61 | 59.37 | 10.3 / 18.0 | 53× |
-| WFDB `xqrs` | 99.37 | 97.77 | 59.16 | 4.5 / 10.1 | 109× |
-| emrich2023 | 99.35 | 98.27 | 74.93 | 4.5 / 9.6 | 107× |
-| WFDB `gqrs` | 99.04 | 97.37 | 95.30 | 4.7 / 9.9 | 317× |
+| Detector | Test F1 (%) | LTAFDB F1 (%) | TELE F1 (%) | GUDB F1 (%) | RR error MAE / RMSE (ms) | Runtime (TiTen = 1×) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Fusion (10 Hz)** | **99.59** | **99.07** | **95.40** | **99.75** | **4.2 / 8.8** | **2.3×** |
+| **MinEl (10 Hz)** | **99.52** | **98.95** | **94.20** | **99.23** | **4.2 / 9.5** | **1.7×** |
+| **TiTen (10 Hz)** | **99.49** | **98.70** | **90.82** | **99.04** | **4.1 / 8.9** | **1.0×** |
+| hamilton2002 | 99.39 | 98.61 | 59.37 | 99.17 | 10.3 / 18.0 | 53× |
+| WFDB `xqrs` | 99.37 | 97.77 | 59.16 | 98.31 | 4.5 / 10.1 | 109× |
+| emrich2023 | 99.35 | 98.27 | 74.93 | 97.35 | 4.5 / 9.6 | 107× |
+| WFDB `gqrs` | 99.04 | 97.37 | 95.30 | 99.41 | 4.7 / 9.9 | 317× |
 
 On `TELE` two competitors outside this top 7 score higher than `Fusion`: neurokit 96.24 and khamis2016 96.05 (the detector written for this database). Neither difference, nor the one to WFDB `gqrs` (95.30), is significant. The matched filter (py-ecg-detectors) has no `TELE` result.
 
 **Figure 1:** all 24 detectors.
-- **A:** F1 on each of the 9 databases and the pooled test set.
+- **A:** F1 on each of the 10 databases and the pooled test set.
 - **B:** RR interval error, MAE / RMSE.
 - **C:** runtime relative to `TiTen`.
 

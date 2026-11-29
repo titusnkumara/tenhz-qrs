@@ -42,7 +42,7 @@ mpl.rcParams.update({
 
 TRAIN_DBS = ["mitdb", "svdb"]
 TEST_DBS = ["edb", "nsrdb", "qtdb", "twadb", "nstdb"]
-HELDOUT_DBS = ["ltafdb", "tele"]
+HELDOUT_DBS = ["ltafdb", "tele", "gudb"]   # gudb: chest strap, pre-registered (results/gudb_240)
 ALL_DBS = TRAIN_DBS + TEST_DBS + HELDOUT_DBS
 
 DARK_GREEN = "#005a32"
@@ -300,7 +300,7 @@ def plot_three_panel_benchmark(
     no_det = [d for d, se, ppv in zip(detectors, sub["test_Se"], sub["test_PPV"]) if se == 0 and ppv == 0]
 
     fig = plt.figure(figsize=(16.8, max(8.4, 0.43 * n_det)))
-    gs = gridspec.GridSpec(1, 5, width_ratios=[4.3, 1.15, 0.44, 1.15, 0.48], wspace=0.08)
+    gs = gridspec.GridSpec(1, 5, width_ratios=[4.7, 1.15, 0.44, 1.15, 0.48], wspace=0.08)
     ax_hm = fig.add_subplot(gs[0, 0])
     ax_rr_l = fig.add_subplot(gs[0, 1])
     ax_rr_r = fig.add_subplot(gs[0, 2])
@@ -309,7 +309,7 @@ def plot_three_panel_benchmark(
     y_idx = np.arange(n_det)
 
     cols = [c for c in ALL_DBS if c in sub.columns] + ["test_F1"]
-    col_headers = ["MITDB\n(train)", "SVDB\n(train)", "EDB\n(test)", "NSRDB\n(test)", "QTDB\n(test)", "TWADB\n(test)", "NSTDB\n(test)", "LTAFDB\n(held-out)", "TELE\n(held-out)", "POOLED\nTEST"]
+    col_headers = ["MITDB\n(train)", "SVDB\n(train)", "EDB\n(test)", "NSRDB\n(test)", "QTDB\n(test)", "TWADB\n(test)", "NSTDB\n(test)", "LTAFDB\n(held-out)", "TELE\n(held-out)", "GUDB\n(held-out)", "POOLED\nTEST"]
     col_headers = [h for h, c in zip(col_headers, ALL_DBS + ["test_F1"]) if c in cols]
     mat = sub[cols].to_numpy(dtype=float)
     cmap = build_universal_f1_cmap()
@@ -329,7 +329,7 @@ def plot_three_panel_benchmark(
     if "ltafdb" in cols:
         ltaf_j = cols.index("ltafdb")
         ax_hm.axvline(ltaf_j - 0.5, color="white", linestyle="--", linewidth=1.4)
-        last_j = cols.index("tele") if "tele" in cols else ltaf_j
+        last_j = max(cols.index(d) for d in HELDOUT_DBS if d in cols)
         ax_hm.axvline(last_j + 0.5, color="white", linestyle="-", linewidth=2.2)
     ax_hm.set_xticks(np.arange(len(cols)))
     ax_hm.set_xticklabels(col_headers, fontsize=7.5, fontweight="bold", color="#222222")
@@ -344,7 +344,7 @@ def plot_three_panel_benchmark(
         else:
             tick.set_color("#222222")
     title_tag = "(* = Fusion significantly better)" if stars else ""
-    ax_hm.set_title(f"A. F1 Across All 9 Databases & Pooled Test {title_tag}", fontsize=9.8, pad=26, loc="left")
+    ax_hm.set_title(f"A. F1 Across All {len(cols) - 1} Databases & Pooled Test {title_tag}", fontsize=9.8, pad=26, loc="left")
     cbar_ax = ax_hm.inset_axes([0.02, -0.055, 0.96, 0.018])
     cb = fig.colorbar(mpl.cm.ScalarMappable(norm=mcolors.Normalize(0, 100), cmap=cmap), cax=cbar_ax, orientation="horizontal")
     cb.set_ticks([0, 35, 55, 72, 84, 91, 96, 100])
