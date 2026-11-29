@@ -101,7 +101,7 @@ On `TELE` two competitors outside this top 7 score higher than `Fusion`: neuroki
 
 **Figure 2:**
 - **A:** test F1 against runtime.
-- **B:** paired F1 difference between `Fusion` and each other detector, with 95% bootstrap confidence intervals, on the test set (274 recordings) and `LTAFDB` (84 recordings).
+- **B:** paired F1 difference between `Fusion` and each other detector, with 95% bootstrap confidence intervals, on the test set (274 recordings) and on the three held-out databases with equal weight per database (`LTAFDB`, `TELE`, `GUDB`; 457 recordings; `scripts/heldout_combined.py`). Held out, `Fusion` scores 98.08 and is significantly better than 21 of 22 detectors, tied with neurokit (97.86). Weighted per record instead, `TELE`'s 250 short recordings dominate and `Fusion` ranks third behind neurokit and WFDB `gqrs` ([results/heldout_240](results/heldout_240/weightings.csv)).
 
 <p align="center">
   <img src="figures/fig_speed_accuracy_cleansweep.png" alt="Speed-accuracy trade-off and paired comparison" width="100%">

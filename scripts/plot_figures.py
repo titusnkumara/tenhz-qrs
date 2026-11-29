@@ -42,7 +42,9 @@ mpl.rcParams.update({
 
 TRAIN_DBS = ["mitdb", "svdb"]
 TEST_DBS = ["edb", "nsrdb", "qtdb", "twadb", "nstdb"]
-HELDOUT_DBS = ["ltafdb", "tele", "gudb"]   # gudb: chest strap, pre-registered (results/gudb_240)
+HELDOUT_DBS = ["ltafdb", "tele", "gudb"]
+HELDOUT_COLORS = ["#1b7a3a", "#d07a1a", "#3a6fb0"]
+HELDOUT_MARKERS = ["s", "^", "D"]   # gudb: chest strap, pre-registered (results/gudb_240)
 ALL_DBS = TRAIN_DBS + TEST_DBS + HELDOUT_DBS
 
 DARK_GREEN = "#005a32"
@@ -479,7 +481,7 @@ def plot_speed_accuracy_cleansweep(
     sub["rel_rt"] = sub["s_per_h"] / max(fastest_sph, 1e-9)
 
     fig = plt.figure(figsize=(16.8, 9.2))
-    gs = gridspec.GridSpec(1, 3, width_ratios=[1.22, 1.02, 0.34], wspace=0.40)
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1.22, 1.02, 0.34], wspace=0.40)  # panel B uses gs[0, 1]; gs[0, 2] removed
     ax_sc = fig.add_subplot(gs[0, 0])
     ax_sw_l = fig.add_subplot(gs[0, 1])
     ax_sw_r = fig.add_subplot(gs[0, 2])
@@ -547,9 +549,22 @@ def plot_speed_accuracy_cleansweep(
 
     pt = pd.read_csv(paired_test_path)
     pt = pt[pt["reference"] == "fusion"].copy()
-    pl = pd.read_csv(paired_ltaf_path) if paired_ltaf_path and os.path.exists(paired_ltaf_path) else pd.DataFrame()
-    if not pl.empty:
-        pl = pl[pl["reference"] == "fusion"].set_index("comparator")
+    heldout_paired = []
+    _hc = os.path.join(os.path.dirname(paired_test_path), "paired_raw_150_heldout.csv")
+    if os.path.exists(_hc):   # equal-weight mean over the held-out databases (scripts/heldout_combined.py)
+        d_ = pd.read_csv(_hc); d_ = d_[d_["reference"] == "fusion"].set_index("comparator")
+        _recs = 0
+        if per_record_path and os.path.exists(per_record_path):
+            _pr = pd.read_csv(per_record_path, dtype={"record": str}, low_memory=False, usecols=["db", "record", "variant", "tol_ms"])
+            _recs = _pr[(_pr["variant"] == "raw") & (_pr["tol_ms"] == 150.0) & _pr["db"].isin(HELDOUT_DBS)].drop_duplicates(["db", "record"]).shape[0]
+        heldout_paired.append((f"Held out: {', '.join(d.upper() for d in HELDOUT_DBS)}, equal weight ({_recs} recs)", d_))
+    for db in ([] if heldout_paired else HELDOUT_DBS):
+        p_ = os.path.join(os.path.dirname(paired_test_path), f"paired_raw_150_{db}.csv")
+        if os.path.exists(p_):
+            d_ = pd.read_csv(p_); d_ = d_[d_["reference"] == "fusion"].set_index("comparator")
+            _n = int((d_["rec_better"] + d_["rec_worse"] + d_["rec_tied"]).iloc[0])
+            heldout_paired.append((f"{db.upper()} (held out, {_n} recs)", d_))
+    pl = pd.DataFrame()
     # FIX: paired files use short keys (fusion, minel, xqrs, pyecg_matched)
     # while summary uses long names (Fusion (10 Hz, exploratory), WFDB xqrs).
     # Build short->display map so ranks and labels line up.
@@ -561,8 +576,8 @@ def plot_speed_accuracy_cleansweep(
         _short_to_display[_c.lower().replace("wfdb ", "")] = _c
     _short_to_display.update({"pyecg_matched": "Matched filter (py-ecg)", "energy": "Energy + find_peaks", "energy_peaks": "Energy + find_peaks"})
     pt["comparator"] = pt["comparator"].apply(lambda c: _short_to_display.get(str(c).lower(), str(c)))
-    if not pl.empty:
-        pl.index = [_short_to_display.get(str(c).lower(), str(c)) for c in pl.index]
+    for _lab, _d in heldout_paired:
+        _d.index = [_short_to_display.get(str(c).lower(), str(c)) for c in _d.index]
     rank_map = {clean_name(d): idx + 1 for idx, d in enumerate(sub["detector"])}
     pt["comp_clean"] = pt["comparator"].apply(clean_name)
     pt["rank"] = pt["comp_clean"].map(lambda c: rank_map.get(c, 99))
@@ -587,34 +602,44 @@ def plot_speed_accuracy_cleansweep(
                     wtl_map[comp_raw] = f"({w}/{t}/{l})"
     n_comp = len(pt)
     y_c = np.arange(n_comp)
-    split_x = 18.0
-    max_x = max(55.0, pt["ci_hi"].max() * 1.08)
-    for ax in (ax_sw_l, ax_sw_r):
-        ax.set_ylim(n_comp - 0.5, -0.5)
-        ax.set_yticks(y_c)
-        ax.set_yticklabels([])
-        ax.grid(True, axis="x", linestyle="--", linewidth=0.5, alpha=0.45)
-        ax.axhspan(-0.5, 1.5, color=MINT_TINT, zorder=0)
-        ax.axhline(1.5, color="#bbbbbb", linestyle="--", linewidth=0.7)
-    ax_sw_l.set_xlim(-0.6, split_x)
-    ax_sw_r.set_xlim(21.0, max_x)
-    ax_sw_l.set_xticks([0, 3, 6, 9, 12, 15])
-    ax_sw_r.set_xticks([t for t in mpl.ticker.MaxNLocator(3).tick_values(21.0, max_x) if 21.0 <= t <= max_x])
-    ax_sw_l.spines["right"].set_visible(False)
-    ax_sw_r.spines["left"].set_visible(False)
-    ax_sw_r.tick_params(axis="y", length=0)
+    # One symmetric-log axis (linear within +/-1 F1 point): test set plus each held-out database as its own series.
+    # Held-out databases are not pooled: LTAFDB's 9 M beats would dominate any beat-pooled held-out F1.
+    ax_sw_r.remove()
+    series = [("Test set (274 recs)", pt.set_index("comparator"), "o", "#111111")]
+    for (lab, path), col, mk in zip(heldout_paired, HELDOUT_COLORS, HELDOUT_MARKERS):
+        series.append((lab, path, mk, col))
+    offs = np.linspace(-0.3, 0.3, len(series))
+    for k, (lab, P, mk, col) in enumerate(series):
+        first = True
+        for i, r in pt.iterrows():
+            c = r["comparator"]
+            if c not in P.index:
+                continue
+            q = P.loc[c]
+            ax_sw_l.errorbar(q["diff"], i + offs[k], xerr=[[max(0.0, q["diff"] - q["ci_lo"])], [max(0.0, q["ci_hi"] - q["diff"])]],
+                             fmt=mk, color=col, ecolor=col, elinewidth=1.0, capsize=1.6, markersize=3.8, zorder=4,
+                             label=lab if first else None)
+            first = False
+    ax_sw_l.set_xscale("symlog", linthresh=1.0, linscale=0.8)
+    ax_sw_l.set_xlim(-12, 90)
+    ax_sw_l.set_xticks([-10, -1, 0, 1, 10, 50])
+    ax_sw_l.set_xticklabels(["-10", "-1", "0", "1", "10", "50"])
+    ax_sw_l.set_ylim(n_comp - 0.5, -0.5)
+    ax_sw_l.grid(True, axis="x", linestyle="--", linewidth=0.5, alpha=0.45)
+    ax_sw_l.axhspan(-0.5, 1.5, color=MINT_TINT, zorder=0)
+    ax_sw_l.axhline(1.5, color="#bbbbbb", linestyle="--", linewidth=0.7)
     ax_sw_l.axvline(0.0, color="#111111", linestyle="--", linewidth=1.0, zorder=2)
-    draw_broken_slashes(ax_sw_l, ax_sw_r)
+    for i in range(n_comp - 1):
+        ax_sw_l.axhline(i + 0.5, color="#eeeeee", linewidth=0.5, zorder=1)
+    # verdict column: on how many of the datasets Fusion is significantly better / tied / worse
     for i, r in pt.iterrows():
-        comp_raw = r["comparator"]
-        for ax in (ax_sw_l, ax_sw_r):
-            ax.errorbar(r["diff"], i - 0.14, xerr=[[max(0.0, r["diff"] - r["ci_lo"])], [max(0.0, r["ci_hi"] - r["diff"])]], fmt="o", color="#111111", ecolor="#111111", elinewidth=1.2, capsize=2.0, markersize=4.5, zorder=4, label="Test Set F1 gain (274 recs)" if (i == 0 and ax is ax_sw_l) else None)
-        if not pl.empty and comp_raw in pl.index:
-            rl = pl.loc[comp_raw]
-            for ax in (ax_sw_l, ax_sw_r):
-                ax.errorbar(rl["diff"], i + 0.16, xerr=[[max(0.0, rl["diff"] - rl["ci_lo"])], [max(0.0, rl["ci_hi"] - rl["diff"])]], fmt="s", color=MID_GREEN, ecolor=MID_GREEN, elinewidth=1.2, capsize=2.0, markersize=4.3, zorder=4, label="Held-out LTAFDB gain (84 recs)" if (i == 0 and ax is ax_sw_l) else None)
-        wtl = wtl_map.get(comp_raw, "")
-        ax_sw_r.text(max_x + 1.5, i, f"{r['diff']:+.2f} pts  {wtl}", va="center", ha="left", fontsize=7.1, color="#222222")
+        c = r["comparator"]; v = []
+        for lab, P, mk, col in series:
+            if c in P.index:
+                v.append(str(P.loc[c]["verdict"]))
+        nb = sum(x == "reference better" for x in v); nw = sum(x == "reference worse" for x in v)
+        ax_sw_l.text(1.03, i, f"{nb}/{len(v) - nb - nw}/{nw}", transform=ax_sw_l.get_yaxis_transform(), va="center", ha="left", fontsize=7.4, color="#222222")
+    ax_sw_l.text(1.03, -0.85, "Better / tied / worse\n(test, held out)", transform=ax_sw_l.get_yaxis_transform(), ha="left", va="bottom", fontsize=7.4, fontweight="bold")
     ax_sw_l.set_yticks(y_c)
     ylabels = [f"#{r['rank']} {r['comp_clean']}" for _, r in pt.iterrows()]
     ax_sw_l.set_yticklabels(ylabels, fontsize=8.0)
@@ -622,15 +647,10 @@ def plot_speed_accuracy_cleansweep(
         if is_ours(r["comparator"]):
             tick.set_color(MID_GREEN)
             tick.set_fontweight("bold")
-    ax_sw_r.text(max_x + 1.5, -0.85, "Test dF1 (records W/T/L)", ha="left", va="bottom", fontsize=7.6, fontweight="bold")
-    sig = (pt["verdict"].astype(str) == "reference better")
-    if sig.all():
-        sw_title = f"B. Fusion Significantly Better Than All {n_comp} Other Detectors (Test Set)"
-    else:
-        sw_title = f"B. Fusion vs. {n_comp} Other Detectors: Significantly Better Than {int(sig.sum())} (Test Set)"
-    ax_sw_l.set_title(sw_title, fontsize=10.2, loc="left", pad=10)
-    ax_sw_l.set_xlabel("Paired dF1 = Fusion - Comparator (F1 points, 95% bootstrap CI, linear)", fontsize=8.8, x=0.72)
-    ax_sw_l.legend(loc="lower right", bbox_to_anchor=(0.98, 0.16), fontsize=7.5, frameon=True)
+    ax_sw_l.set_title("B. Paired dF1, Fusion minus each detector", fontsize=10.2, loc="left", pad=10)
+    ax_sw_l.set_xlabel("Paired dF1 (F1 points, 95% bootstrap CI; symmetric log scale, linear within +/-1)", fontsize=8.8, labelpad=2)
+    ax_sw_l.legend(loc="upper center", bbox_to_anchor=(0.5, -0.075), ncol=2, fontsize=7.6, frameon=False)
+    fig.subplots_adjust(bottom=0.13)
     tot = totals_text(dataset_totals(per_record_path))
     fig.suptitle(f"Speed-Accuracy Trade-off and Paired Comparison, {len(sub)} Detectors (Raw +/-150 ms{', ' + tot if tot else ''})", fontsize=12.4, y=0.965)
     os.makedirs(out_dir, exist_ok=True)
