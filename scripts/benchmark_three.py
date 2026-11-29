@@ -49,7 +49,7 @@ import competitors  # noqa: E402
 
 TRAIN = ["mitdb", "svdb"]
 TEST = ["edb", "nsrdb", "qtdb", "twadb", "nstdb"]
-HELDOUT = ["ltafdb","tele"]       # held-out database: nothing was tuned on it; reported separately, never pooled with TEST
+HELDOUT = ["ltafdb", "tele", "gudb", "gudbe"]   # held-out databases: nothing was tuned on it; reported separately, never pooled with TEST
 QTDB_OVERLAP = {  # QTDB excerpts of MITDB and SVDB recordings (QTDB documentation, Table 2)
     "sel100", "sel102", "sel103", "sel104", "sel114", "sel116", "sel117", "sel123", "sel213", "sel221",
     "sel223", "sel230", "sel231", "sel232", "sel233",
