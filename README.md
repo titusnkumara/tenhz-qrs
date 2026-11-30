@@ -124,13 +124,13 @@ All competing detectors run on the same single lead at its native sampling rate.
 
 `results/external_240` compares Fusion with three approaches that need a different input or their own training data: the pretrained CNN of Yun et al (2022), the compressive-sensing matched filter of Da Poian et al (2018) and level-crossing sampling followed by gqrs (Zanoli et al 2020). F1 (%) at ±150 ms; the CNN is not scored on MITDB, QTDB or NSTDB, which it was trained on.
 
-| Detector | EDB+NSRDB+TWADB pooled | LTAFDB | TELE | GUDB chest | Held-out, equal weight | Data per second | Detection time, one thread (s per h of ECG) |
+| Detector | EDB+NSRDB+TWADB pooled | LTAFDB | TELE | GUDB chest | Held-out, equal weight | Values per second | Detection time, one thread (s per h of ECG) |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | ---: |
-| **Fusion (10 Hz)** | **99.66** | 99.07 | **95.40** | 99.75 | **98.08** | 20 numbers (fixed) | 0.028 |
-| Yun 2022 CNN | 99.74 | 99.25 | 88.36 | 99.85 | 95.82 | full signal at 360 Hz | 4.0 |
-| Level-crossing 7 bit + gqrs | 98.94 | 97.18 | 94.30 | 99.40 | 96.96 | 290–760 numbers on NSTDB, rising with noise | gqrs: 0.63 |
+| **Fusion (10 Hz)** | **99.66** | 99.07 | **95.40** | 99.75 | **98.08** | 10, fixed (each with a 5–8 bit block offset) | 0.028 |
+| Yun 2022 CNN | 99.74 | 99.25 | 88.36 | 99.85 | 95.82 | 360 (full signal, resampled) | 4.0 |
+| Level-crossing 7 bit + gqrs | 98.94 | 97.18 | 94.30 | 99.40 | 96.96 | 145–381 events on NSTDB, rising with noise (native: 360) | gqrs: 0.63 |
 | CS matched filter, 75 % compression | 85.48 | 69.76 | 82.18 | 87.11 | 79.68 | a quarter of the native rate | — |
-| CS matched filter, 20 numbers/s | 72.77 | 62.11 | 58.06 | 68.34 | 62.84 | 20 numbers | — |
+| CS matched filter, 20 measurements/s | 72.77 | 62.11 | 58.06 | 68.34 | 62.84 | 20 (twice the min–max stream) | — |
 
 Running them: `python scripts/benchmark_three.py --methods csmf_cr75 csmf_m30 lc6_gqrs lc7_gqrs ...`; for the CNN, clone https://github.com/dactylogram/ECG_peak_detection (no licence, not included here), install `pip install -e .[external]`, run `scripts/external/yun2022_detect.py`, then `TENHZ_YUN_DIR=<its --out> python scripts/benchmark_three.py --methods yun2022 ...`.
 
