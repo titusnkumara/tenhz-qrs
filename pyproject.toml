@@ -25,6 +25,7 @@ dependencies = ["numpy>=1.24", "scipy>=1.10", "numba>=0.58"]
 data = ["wfdb>=4.1", "pandas>=2.0"]
 benchmark = ["wfdb>=4.1", "pandas>=2.0", "neurokit2", "py-ecg-detectors"]
 test = ["pytest"]
+external = ["torch", "PyWavelets"]   # only for scripts/external/yun2022_detect.py
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -120,6 +120,20 @@ All competing detectors run on the same single lead at its native sampling rate.
 - **`ssf`:** NeuroKit2's default threshold finds no beats in ECG given in mV. The threshold is set to 600 (mV/s)², chosen on the training databases with `scripts/tune_ssf.py`.
 - **NeuroKit2 errors:** the installed NeuroKit2 0.3.0 raises on some records for two methods, `manikandan2012` (41 records) and `emrich2023` (1 record, `LTAFDB` 113, which has a flat stretch of signal). Those records are re-run with patched copies of the two functions in `scripts/competitors.py`; every other record uses the installed code unchanged.
 
+### Other approaches: a learned detector, compressed sensing, level-crossing
+
+`results/external_240` compares Fusion with three approaches that need a different input or their own training data: the pretrained CNN of Yun et al (2022), the compressive-sensing matched filter of Da Poian et al (2018) and level-crossing sampling followed by gqrs (Zanoli et al 2020). F1 (%) at ±150 ms; the CNN is not scored on MITDB, QTDB or NSTDB, which it was trained on.
+
+| Detector | EDB+NSRDB+TWADB pooled | LTAFDB | TELE | GUDB chest | Held-out, equal weight | Data per second | Detection time, one thread (s per h of ECG) |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- | ---: |
+| **Fusion (10 Hz)** | **99.66** | 99.07 | **95.40** | 99.75 | **98.08** | 20 numbers (fixed) | 0.028 |
+| Yun 2022 CNN | 99.74 | 99.25 | 88.36 | 99.85 | 95.82 | full signal at 360 Hz | 4.0 |
+| Level-crossing 7 bit + gqrs | 98.94 | 97.18 | 94.30 | 99.40 | 96.96 | 290–760 numbers on NSTDB, rising with noise | gqrs: 0.63 |
+| CS matched filter, 75 % compression | 85.48 | 69.76 | 82.18 | 87.11 | 79.68 | a quarter of the native rate | — |
+| CS matched filter, 20 numbers/s | 72.77 | 62.11 | 58.06 | 68.34 | 62.84 | 20 numbers | — |
+
+Running them: `python scripts/benchmark_three.py --methods csmf_cr75 csmf_m30 lc6_gqrs lc7_gqrs ...`; for the CNN, clone https://github.com/dactylogram/ECG_peak_detection (no licence, not included here), install `pip install -e .[external]`, run `scripts/external/yun2022_detect.py`, then `TENHZ_YUN_DIR=<its --out> python scripts/benchmark_three.py --methods yun2022 ...`.
+
 ## Reproducing the benchmark
 
 **Runtime:** The full benchmark takes about 54 hours of total compute, almost all of it in the slower competing detectors. Run it with several workers unless you need single-process timings.
