@@ -28,12 +28,23 @@ WFDB = ["xqrs", "gqrs"]
 PYECG = ["pyecg_matched"]
 BASELINE = ["energy"]
 OURS = ["minel", "titen", "fusion"]
+# Other low-rate and learned approaches (scripts/external/lowrate.py), run separately from "all":
+#   csmf_cr75 / csmf_m30  compressed-sensing matched filter (Da Poian et al 2018) at its published 75 %
+#                         compression and at 30 measurements per 1.5 s (20 numbers/s, the 10 Hz stream's rate)
+#   lc6_gqrs / lc7_gqrs   level-crossing sampling (6 or 7 bits, fixed +/-5 mV range), linear interpolation back to the native rate,
+#                         WFDB gqrs (the reference arm of Zanoli et al 2020)
+#   yun2022               pretrained CNN of Yun et al 2022, detections precomputed by
+#                         scripts/external/yun2022_detect.py (directory in $TENHZ_YUN_DIR)
+EXTERNAL = ["csmf_cr75", "csmf_m30", "lc6_gqrs", "lc7_gqrs", "yun2022"]
 GROUPS = {"ours": OURS, "nk2": NK2, "wfdb": WFDB, "pyecg": PYECG, "baseline": BASELINE,
-          "all": OURS + NK2 + WFDB + PYECG + BASELINE}
+          "all": OURS + NK2 + WFDB + PYECG + BASELINE, "external": EXTERNAL}
 
 LABEL = {"minel": "MinEl (10 Hz)", "titen": "TiTen (10 Hz)", "fusion": "Fusion (10 Hz, exploratory)",
          "xqrs": "WFDB xqrs", "gqrs": "WFDB gqrs", "pyecg_matched": "Matched filter (py-ecg-detectors)",
-         "energy": "Energy + find_peaks (baseline)"}
+         "energy": "Energy + find_peaks (baseline)",
+         "csmf_cr75": "CS matched filter, CR 75%", "csmf_m30": "CS matched filter, 20 numbers/s",
+         "lc6_gqrs": "Level-crossing 6 bit + gqrs", "lc7_gqrs": "Level-crossing 7 bit + gqrs",
+         "yun2022": "Yun 2022 (pretrained CNN)"}
 
 
 def expand(names):
@@ -43,7 +54,7 @@ def expand(names):
         for m in GROUPS.get(n, [n]):
             if m not in out:
                 out.append(m)
-    bad = [m for m in out if m not in GROUPS["all"]]
+    bad = [m for m in out if m not in GROUPS["all"] + EXTERNAL]
     if bad:
         raise SystemExit(f"unknown method(s) {bad}; choose from {sorted(GROUPS)} or {GROUPS['all']}")
     return out
@@ -51,6 +62,14 @@ def expand(names):
 
 def _idx(x):
     return np.unique(np.asarray(x, dtype=np.int64))
+
+
+# Record being processed (db, record), set by the benchmark before detect(); used by precomputed detectors.
+_CONTEXT = {}
+
+
+def set_context(db, rec):
+    _CONTEXT["db"], _CONTEXT["rec"] = db, rec
 
 
 # A note about the last call (e.g. a fallback that was used), read once by take_note().
@@ -273,4 +292,7 @@ def detect(name, ecg, fs):
         return _pyecg_matched(ecg, fs)
     if name == "energy":
         return _energy(ecg, fs)
+    if name in EXTERNAL:
+        import lowrate
+        return lowrate.detect(name, ecg, fs, _CONTEXT)
     raise ValueError(f"unknown detector {name!r}")

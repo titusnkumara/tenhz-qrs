@@ -44,6 +44,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "external"))
 import tenhz  # noqa: E402
 import competitors  # noqa: E402
 
@@ -225,6 +226,7 @@ def task(args):
         return [dict(db=db, record=rec, method=method, variant=v, tol_ms=t, tp=0, fp=0, fn=0, seconds=0.0,
                      hours=0.0, offset_ms=np.nan, error=f"could not load record: {type(e).__name__}: {e}"[:200], note="")
                 for v in (["raw", "offset_corrected"] if correct else ["raw"]) for t in tols]
+    competitors.set_context(db, rec)
     t0 = time.perf_counter()
     competitors.take_note()
     try:
