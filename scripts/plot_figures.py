@@ -239,7 +239,11 @@ def plot_three_panel_benchmark(
     tol_ms: float = 150.0,
     stem: str = "fig_comprehensive_raw150",
     paired_path: str | None = None,
+    paper: bool = False,
 ):
+    """paper=True: no figure title, footnotes or win-rate box (they go in the caption), short panel titles,
+    and a smaller canvas with larger text so that it stays legible at journal page width."""
+    FS = 1.3 if paper else 1.0
     print(f"\n[three-panel] {stem}: variant={variant} tol={tol_ms}")
     print(f"  summary: {summary_path} exists={os.path.exists(summary_path) if summary_path else False}")
     print(f"  rr:      {rr_path} exists={os.path.exists(rr_path) if rr_path else False}")
@@ -301,8 +305,8 @@ def plot_three_panel_benchmark(
                 stars[(det, "test_F1")] = str(row.iloc[0]["verdict"]) == "reference better"
     no_det = [d for d, se, ppv in zip(detectors, sub["test_Se"], sub["test_PPV"]) if se == 0 and ppv == 0]
 
-    fig = plt.figure(figsize=(16.8, max(8.4, 0.43 * n_det)))
-    gs = gridspec.GridSpec(1, 5, width_ratios=[4.7, 1.15, 0.44, 1.15, 0.48], wspace=0.08)
+    fig = plt.figure(figsize=(11.6, 11.8) if paper else (16.8, max(8.4, 0.43 * n_det)))
+    gs = gridspec.GridSpec(1, 5, width_ratios=[5.2, 1.3, 0.42, 1.25, 0.5] if paper else [4.7, 1.15, 0.44, 1.15, 0.48], wspace=0.08)
     ax_hm = fig.add_subplot(gs[0, 0])
     ax_rr_l = fig.add_subplot(gs[0, 1])
     ax_rr_r = fig.add_subplot(gs[0, 2])
@@ -312,6 +316,8 @@ def plot_three_panel_benchmark(
 
     cols = [c for c in ALL_DBS if c in sub.columns] + ["test_F1"]
     col_headers = ["MITDB\n(train)", "SVDB\n(train)", "EDB\n(test)", "NSRDB\n(test)", "QTDB\n(test)", "TWADB\n(test)", "NSTDB\n(test)", "LTAFDB\n(held-out)", "TELE\n(held-out)", "GUDB\n(held-out)", "POOLED\nTEST"]
+    if paper:
+        col_headers = ["MITDB", "SVDB", "EDB", "NSRDB", "QTDB", "TWADB", "NSTDB", "LTAFDB", "TELE", "GUDB", "Pooled\ntest"]
     col_headers = [h for h, c in zip(col_headers, ALL_DBS + ["test_F1"]) if c in cols]
     mat = sub[cols].to_numpy(dtype=float)
     cmap = build_universal_f1_cmap()
@@ -325,20 +331,31 @@ def plot_three_panel_benchmark(
                 tcol = "#ffffff"
             else:
                 star = "*" if stars.get((det, col), False) else ""
-                txt = f"{val:.2f}{star}"
+                txt = f"{val:.1f}{star}" if paper else f"{val:.2f}{star}"
                 tcol = "#ffffff" if (val >= 94.0 or val < 68.0) else "#111111"
-            ax_hm.text(j, i, txt, ha="center", va="center", fontsize=7.3, fontweight="bold" if ours else "normal", color=tcol)
+            ax_hm.text(j, i, txt, ha="center", va="center", fontsize=7.0*FS, fontweight="bold" if ours else "normal", color=tcol)
     if "ltafdb" in cols:
         ltaf_j = cols.index("ltafdb")
         ax_hm.axvline(ltaf_j - 0.5, color="white", linestyle="--", linewidth=1.4)
         last_j = max(cols.index(d) for d in HELDOUT_DBS if d in cols)
         ax_hm.axvline(last_j + 0.5, color="white", linestyle="-", linewidth=2.2)
     ax_hm.set_xticks(np.arange(len(cols)))
-    ax_hm.set_xticklabels(col_headers, fontsize=7.5, fontweight="bold", color="#222222")
+    ax_hm.set_xticklabels(col_headers, fontsize=7.5*FS, fontweight="bold", color="#222222", rotation=90 if paper else 0)
     ax_hm.xaxis.tick_top()
+    if paper:
+        groups = [("Training", [c for c in ("mitdb", "svdb") if c in cols]), ("Test", [c for c in TEST_DBS if c in cols]),
+                  ("Held out", [c for c in HELDOUT_DBS if c in cols])]
+        for gname, gcols in groups:
+            if not gcols:
+                continue
+            j0, j1 = cols.index(gcols[0]), cols.index(gcols[-1])
+            ax_hm.annotate("", xy=(j0 - 0.4, 1.085), xytext=(j1 + 0.4, 1.085), xycoords=("data", "axes fraction"),
+                           arrowprops=dict(arrowstyle="-", color="#555555", lw=0.9))
+            ax_hm.text((j0 + j1) / 2, 1.095, gname, transform=ax_hm.get_xaxis_transform(), ha="center", va="bottom",
+                       fontsize=7.5*FS, color="#333333")
     ax_hm.set_yticks(y_idx)
     ranked_labels = [f"{i + 1}. {clean_name(d)}" + (" \u2020" if d in no_det else "") for i, d in enumerate(detectors)]
-    ax_hm.set_yticklabels(ranked_labels, fontsize=8.3)
+    ax_hm.set_yticklabels(ranked_labels, fontsize=8.3*FS)
     for tick, det in zip(ax_hm.get_yticklabels(), detectors):
         if is_ours(det):
             tick.set_color(MID_GREEN)
@@ -346,13 +363,16 @@ def plot_three_panel_benchmark(
         else:
             tick.set_color("#222222")
     title_tag = "(* = Fusion significantly better)" if stars else ""
-    ax_hm.set_title(f"A. F1 Across All {len(cols) - 1} Databases & Pooled Test {title_tag}", fontsize=9.8, pad=26, loc="left")
+    ax_hm.set_title("A" if paper else f"A. F1 Across All {len(cols) - 1} Databases & Pooled Test {title_tag}", fontsize=9.8*FS, pad=26, loc="left")
     cbar_ax = ax_hm.inset_axes([0.02, -0.055, 0.96, 0.018])
     cb = fig.colorbar(mpl.cm.ScalarMappable(norm=mcolors.Normalize(0, 100), cmap=cmap), cax=cbar_ax, orientation="horizontal")
-    cb.set_ticks([0, 35, 55, 72, 84, 91, 96, 100])
-    cb.set_ticklabels(["0%", "35%", "55%", "72%", "84%", "91%", "96%", "100%"])
-    cb.ax.tick_params(labelsize=7.2)
-    cb.set_label("Universal F1 Color Scale (0% = Black, 100% = Dark Green)", fontsize=7.6)
+    if paper:
+        cb.set_ticks([0, 35, 55, 72, 84, 100]); cb.set_ticklabels(["0", "35", "55", "72", "84", "100"])
+    else:
+        cb.set_ticks([0, 35, 55, 72, 84, 91, 96, 100])
+        cb.set_ticklabels(["0%", "35%", "55%", "72%", "84%", "91%", "96%", "100%"])
+    cb.ax.tick_params(labelsize=7.2*FS)
+    cb.set_label("F1 (%)" if paper else "Universal F1 Color Scale (0% = Black, 100% = Dark Green)", fontsize=7.6*FS)
 
     def prep_broken_pair(ax_l, ax_r, xlim_l, xlim_r, xticks_l, xticks_r):
         for ax in (ax_l, ax_r):
@@ -389,7 +409,7 @@ def plot_three_panel_benchmark(
     rr_rmses = np.array(rr_rmses, dtype=float)
     split_rr = 46.0
     max_rr = max(165.0, np.nanmax(rr_rmses) * 1.38) if np.any(np.isfinite(rr_rmses)) else 165.0
-    prep_broken_pair(ax_rr_l, ax_rr_r, (0, split_rr), (68, max_rr), [0, 15, 30], [80, 120])
+    prep_broken_pair(ax_rr_l, ax_rr_r, (0, split_rr), (68, max_rr), [0, 15, 30], [100] if paper else [80, 120])
     for i, det in enumerate(detectors):
         mae, rmse = rr_means[i], rr_rmses[i]
         if np.isnan(mae):
@@ -399,13 +419,14 @@ def plot_three_panel_benchmark(
         for ax in (ax_rr_l, ax_rr_r):
             ax.barh(i, mae, height=0.56, color=col, alpha=0.92, zorder=3)
             ax.scatter(rmse, i, marker="D", s=26, color=dcol, zorder=4)
-        lbl_txt = f"{mae:.1f} / {rmse:.1f}"
+        lbl_txt = f"{mae:.1f}" if paper else f"{mae:.1f} / {rmse:.1f}"
         target_ax = ax_rr_r if rmse > split_rr else ax_rr_l
-        target_ax.text(rmse + (2.0 if rmse > split_rr else 1.0), i, lbl_txt, va="center", ha="left", fontsize=7.0, color=DARK_GREEN if is_ours(det) else "#333333", fontweight="bold" if is_ours(det) else "normal")
-    ax_rr_l.set_title("B. RR Timing Error (ms)", fontsize=9.8, pad=26, loc="left")
-    ax_rr_l.set_xlabel("Test RR Error: MAE / RMSE (ms)", fontsize=8.3, x=0.72)
+        target_ax.text(rmse + (2.0 if rmse > split_rr else 1.0), i, lbl_txt, va="center", ha="left", fontsize=7.0*FS, color=DARK_GREEN if is_ours(det) else "#333333", fontweight="bold" if is_ours(det) else "normal")
+    ax_rr_l.set_title("B   RR error" if paper else "B. RR Timing Error (ms)", fontsize=9.8*FS, pad=26, loc="left")
+    ax_rr_l.set_xlabel("ms" if paper else "Test RR Error: MAE / RMSE (ms)", fontsize=8.3*FS, x=0.62 if paper else 0.72)
     leg_handles = [mpl.lines.Line2D([], [], color="#111111", marker="D", linestyle="None", markersize=5, label="RMSE (ms)"), patches.Patch(facecolor=DARK_GREEN, label="MAE (ms)")]
-    ax_rr_l.legend(handles=leg_handles, loc="lower right", bbox_to_anchor=(0.98, 0.05), fontsize=7.0, frameon=True)
+    if not paper:
+        ax_rr_l.legend(handles=leg_handles, loc="lower right", bbox_to_anchor=(0.98, 0.05), fontsize=7.0*FS, frameon=True)
 
     # Panel C: Relative Runtime
     split_rt = 95.0
@@ -413,7 +434,9 @@ def plot_three_panel_benchmark(
     lo_r = split_rt + 15.0
     max_rt = max(lo_r + 50.0, max_rt_val * 1.25)
     r_ticks = [t for t in mpl.ticker.MaxNLocator(3).tick_values(lo_r, max_rt) if lo_r <= t <= max_rt]
-    prep_broken_pair(ax_rt_l, ax_rt_r, (0, split_rt), (lo_r, max_rt), [0, 25, 50, 75], r_ticks)
+    if paper:
+        r_ticks = [t for t in (500,) if lo_r <= t <= max_rt]
+    prep_broken_pair(ax_rt_l, ax_rt_r, (0, split_rt), (lo_r, max_rt), [0, 50] if paper else [0, 25, 50, 75], r_ticks)
     ax_rt_l.axvline(1.0, color=MID_GREEN, linestyle="--", linewidth=0.9, zorder=2)
     for i, (det, rt) in enumerate(zip(detectors, rel_rt)):
         if np.isnan(rt):
@@ -423,30 +446,33 @@ def plot_three_panel_benchmark(
         for ax in (ax_rt_l, ax_rt_r):
             ax.barh(i, rt, height=0.56, color=col, alpha=0.92, zorder=3)
         if i == fastest_idx:
-            lbl = "1.0x (fastest ref)"
+            lbl = "1.0x" if paper else "1.0x (fastest ref)"
         elif rt < 10.0:
             lbl = f"{rt:.1f}x"
         else:
             lbl = f"{rt:,.0f}x"
         target_ax = ax_rt_r if rt > split_rt else ax_rt_l
-        target_ax.text(rt + (max_rt * 0.018 if rt > split_rt else 1.8), i, lbl, va="center", ha="left", fontsize=7.1, color=MID_GREEN if ours else "#333333", fontweight="bold" if ours else "normal")
-    ax_rt_l.set_title(f"C. Relative Runtime (1.0x = {fastest_short})", fontsize=9.8, pad=26, loc="left")
-    ax_rt_l.set_xlabel(f"Relative Runtime (x {fastest_short}, linear)", fontsize=8.3, x=0.72)
+        target_ax.text(rt + (max_rt * 0.018 if rt > split_rt else 1.8), i, lbl, va="center", ha="left", fontsize=7.1*FS, color=MID_GREEN if ours else "#333333", fontweight="bold" if ours else "normal")
+    ax_rt_l.set_title("C   Detection time" if paper else f"C. Relative Runtime (1.0x = {fastest_short})", fontsize=9.8*FS, pad=26, loc="left")
+    ax_rt_l.set_xlabel(f"× {fastest_short}" if paper else f"Relative Runtime (x {fastest_short}, linear)", fontsize=8.3*FS, x=0.5 if paper else 0.72)
 
     mode_str = f"Raw +/-{tol_ms:g} ms" if variant == "raw" else f"Offset-Adjusted +/-{tol_ms:g} ms"
     tot = totals_text(dataset_totals(per_record_path))
-    fig.suptitle(f"QRS Detector Benchmark: {n_det} Detectors, {tot + ', ' if tot else ''}{mode_str}", fontsize=12.2, y=0.985)
-    notes = ["Per-database stars: per-record Wilcoxon, Holm-corrected, Fusion better. "
+    if not paper:
+        fig.suptitle(f"QRS Detector Benchmark: {n_det} Detectors, {tot + ', ' if tot else ''}{mode_str}", fontsize=12.2*FS, y=0.985)
+    notes = [] if paper else ["Per-database stars: per-record Wilcoxon, Holm-corrected, Fusion better. "
              "Pooled-test stars: paired bootstrap CI excludes 0 and Holm p < 0.05 (as in the paired table)."]
-    if no_det:
+    if no_det and not paper:
         notes.append("\u2020 produced no detections on any test record with its library defaults.")
-    fig.text(0.01, -0.045, "  ".join(notes), ha="left", va="top", fontsize=7.0, color="#444444")
-    if total_pairs > 0:
+    if notes:
+        fig.text(0.01, -0.045, "  ".join(notes), ha="left", va="top", fontsize=7.0*FS, color="#444444")
+    if total_pairs > 0 and not paper:
         badge = (f"Unseen-DB Win Rates vs. {n_det - 3} Competing Detectors ({len(TEST_DBS + HELDOUT_DBS)} Unseen DBs = {total_pairs} Pairs, Paired Wilcoxon $p_{{\\mathrm{{Holm}}}} < 0.05$):   Fusion: {win_counts['Fusion']}/{total_pairs} ({100*win_counts['Fusion']/total_pairs:.1f}%)  |  MinEl: {win_counts['MinEl']}/{total_pairs} ({100*win_counts['MinEl']/total_pairs:.1f}%)  |  TiTen: {win_counts['TiTen']}/{total_pairs} ({100*win_counts['TiTen']/total_pairs:.1f}%)")
-        fig.text(0.01, -0.012, badge, ha="left", va="top", fontsize=8.2, color=DARK_GREEN, bbox=dict(boxstyle="round,pad=0.35", facecolor=MINT_TINT, edgecolor=MID_GREEN, linewidth=0.9))
+        fig.text(0.01, -0.012, badge, ha="left", va="top", fontsize=8.2*FS, color=DARK_GREEN, bbox=dict(boxstyle="round,pad=0.35", facecolor=MINT_TINT, edgecolor=MID_GREEN, linewidth=0.9))
     os.makedirs(out_dir, exist_ok=True)
-    fig.savefig(os.path.join(out_dir, f"{stem}.png"), dpi=300)
-    fig.savefig(os.path.join(out_dir, f"{stem}.pdf"))
+    kw = dict(bbox_inches="tight", pad_inches=0.05) if paper else {}
+    fig.savefig(os.path.join(out_dir, f"{stem}.png"), dpi=300, **kw)
+    fig.savefig(os.path.join(out_dir, f"{stem}.pdf"), **kw)
     plt.close(fig)
     print(f"  Saved {stem}.png and {stem}.pdf -> {out_dir}/")
 
@@ -461,7 +487,9 @@ def plot_speed_accuracy_cleansweep(
     per_record_path: str,
     out_dir: str,
     stem: str = "fig_speed_accuracy_cleansweep",
+    paper: bool = False,
 ):
+    FS = 1.35 if paper else 1.0
     print(f"\n[clean-sweep] {stem}")
     print(f"  summary: {summary_path} exists={os.path.exists(summary_path) if summary_path else False}")
     print(f"  paired test: {paired_test_path} exists={os.path.exists(paired_test_path) if paired_test_path else False}")
@@ -480,8 +508,8 @@ def plot_speed_accuracy_cleansweep(
     fastest_idx, fastest_sph, fastest_short = find_fastest_reference(sub)
     sub["rel_rt"] = sub["s_per_h"] / max(fastest_sph, 1e-9)
 
-    fig = plt.figure(figsize=(16.8, 9.2))
-    gs = gridspec.GridSpec(1, 3, width_ratios=[1.22, 1.02, 0.34], wspace=0.40)  # panel B uses gs[0, 1]; gs[0, 2] removed
+    fig = plt.figure(figsize=(12.4, 8.8) if paper else (16.8, 9.2))
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1.12, 1.02, 0.30], wspace=0.40 if not paper else 0.75)  # panel B uses gs[0, 1]; gs[0, 2] removed
     ax_sc = fig.add_subplot(gs[0, 0])
     ax_sw_l = fig.add_subplot(gs[0, 1])
     ax_sw_r = fig.add_subplot(gs[0, 2])
@@ -491,13 +519,14 @@ def plot_speed_accuracy_cleansweep(
     ours_df = in_range[in_range["detector"].apply(is_ours)].sort_values("rel_rt")
     comp_df = in_range[~in_range["detector"].apply(is_ours)]
     ax_sc.axvline(1.0, color="#333333", linestyle=":", linewidth=1.0, zorder=1)
-    ax_sc.plot(ours_df["rel_rt"], ours_df["test_F1"], color="#111111", linewidth=1.5, zorder=3, label="Pareto frontier (10 Hz family)")
+    ax_sc.plot(ours_df["rel_rt"], ours_df["test_F1"], color="#111111", linewidth=1.5, zorder=3, label="10 Hz detectors" if paper else "Pareto frontier (10 Hz family)")
     for idx, r in ours_df.iterrows():
         is_fastest = (idx == fastest_idx)
-        ax_sc.scatter(r["rel_rt"], r["test_F1"], s=115 if is_fastest else 85, color=DARK_GREEN if is_fastest else MID_GREEN, edgecolors="#111111", linewidths=1.0, zorder=5, label=f"{fastest_short} (10 Hz, 1.0x fastest ref)" if is_fastest else None)
+        ax_sc.scatter(r["rel_rt"], r["test_F1"], s=115 if is_fastest else 85, color=DARK_GREEN if is_fastest else MID_GREEN, edgecolors="#111111", linewidths=1.0, zorder=5, label=(f"{fastest_short} (reference)" if paper else f"{fastest_short} (10 Hz, 1.0x fastest ref)") if is_fastest else None)
     if len(ours_df) > 1:
-        ax_sc.scatter([], [], s=85, color=MID_GREEN, edgecolors="#111111", linewidths=1.0, label="Other 10 Hz detectors")
-    ax_sc.scatter(comp_df["rel_rt"], comp_df["test_F1"], s=36, color=COMP_GRAY, alpha=0.85, zorder=3, label=f"External baselines ({len(sub) - len(ours_df)} methods)")
+        if not paper:
+            ax_sc.scatter([], [], s=85, color=MID_GREEN, edgecolors="#111111", linewidths=1.0, label="Other 10 Hz detectors")
+    ax_sc.scatter(comp_df["rel_rt"], comp_df["test_F1"], s=36, color=COMP_GRAY, alpha=0.85, zorder=3, label=("Other detectors" if paper else f"External baselines ({len(sub) - len(ours_df)} methods)"))
     for _, r in comp_df.iterrows():
         lbl = clean_name(r["detector"])
         if r["test_F1"] < 99.15:
@@ -508,13 +537,13 @@ def plot_speed_accuracy_cleansweep(
                 dy = -8
             elif "gqrs" in lbl.lower():
                 dx, dy = (-44, -9)
-            ax_sc.annotate(lbl, (r["rel_rt"], r["test_F1"]), xytext=(dx, dy), textcoords="offset points", fontsize=7.1, color="#333333")
+            ax_sc.annotate(lbl, (r["rel_rt"], r["test_F1"]), xytext=(dx, dy), textcoords="offset points", fontsize=7.1*(1.15 if paper else 1.0), color="#333333")
     slowest_idx = int(sub["rel_rt"].idxmax())
     sr = sub.loc[slowest_idx]
     if sr["rel_rt"] > 152.0:
-        ax_sc.annotate(f"{clean_name(sr['detector'])}: {sr['test_F1']:.2f}% @ {sr['rel_rt']:,.0f}x slower ->", xy=(149.0, sr["test_F1"] + 0.15), xytext=(74.0, 98.0), fontsize=7.5, color="#333333", bbox=dict(boxstyle="round,pad=0.3", facecolor="#f7f7f7", edgecolor="#bbbbbb"), arrowprops=dict(arrowstyle="->", color="#222222", lw=1.0))
-    ax_sc.legend(loc="center right", bbox_to_anchor=(0.985, 0.72), fontsize=7.3, frameon=True)
-    ax_ins = ax_sc.inset_axes([0.21, 0.14, 0.52, 0.36])
+        ax_sc.annotate(f"{clean_name(sr['detector'])}: {sr['test_F1']:.2f}% @ {sr['rel_rt']:,.0f}x slower ->", xy=(149.0, sr["test_F1"] + 0.15), xytext=(74.0, 98.0), fontsize=7.5*FS, color="#333333", bbox=dict(boxstyle="round,pad=0.3", facecolor="#f7f7f7", edgecolor="#bbbbbb"), arrowprops=dict(arrowstyle="->", color="#222222", lw=1.0))
+    ax_sc.legend(loc="center right", bbox_to_anchor=(0.985, 0.705 if paper else 0.72), fontsize=7.3*(1.15 if paper else 1.0), frameon=True)
+    ax_ins = ax_sc.inset_axes([0.36, 0.07, 0.6, 0.33] if paper else [0.21, 0.14, 0.52, 0.36])
     elite = sub[(sub["rel_rt"] <= 48.0) & (sub["test_F1"] >= 99.28)].copy()
     elite_ours = elite[elite["detector"].apply(is_ours)].sort_values("rel_rt")
     elite_comp = elite[~elite["detector"].apply(is_ours)]
@@ -524,27 +553,30 @@ def plot_speed_accuracy_cleansweep(
         is_fusion = str(r["detector"]).lower().startswith("fusion")
         ax_ins.scatter(r["rel_rt"], r["test_F1"], s=72 if (is_fastest or is_fusion) else 52, color=DARK_GREEN if is_fastest else MID_GREEN, edgecolors="#111111", zorder=5)
         dy = 2 if is_fusion else (-7 if "MinEl" in r["detector"] else -9)
-        ax_ins.annotate(f"{clean_name(r['detector'])} ({r['test_F1']:.2f}%, {r['rel_rt']:.1f}x)", (r["rel_rt"], r["test_F1"]), xytext=(6, dy), textcoords="offset points", fontsize=6.5, color=MID_GREEN, fontweight="bold")
+        ax_ins.annotate(clean_name(r['detector']).replace(" (10 Hz)", "") if paper else f"{clean_name(r['detector'])} ({r['test_F1']:.2f}%, {r['rel_rt']:.1f}x)", (r["rel_rt"], r["test_F1"]), xytext=(6, dy), textcoords="offset points", fontsize=6.5*(1.3 if paper else 1.0), color=MID_GREEN, fontweight="bold")
     for _, r in elite_comp.iterrows():
         ax_ins.scatter(r["rel_rt"], r["test_F1"], s=34, color="#444444", edgecolors="#111111", zorder=4)
-        ax_ins.annotate(f"{clean_name(r['detector'])} ({r['test_F1']:.2f}%)", (r["rel_rt"], r["test_F1"]), xytext=(0, -10), textcoords="offset points", ha="center", fontsize=6.4, color="#222222")
+        ax_ins.annotate(f"{clean_name(r['detector'])} ({r['test_F1']:.2f}%)", (r["rel_rt"], r["test_F1"]), xytext=(0, -10), textcoords="offset points", ha="center", fontsize=6.4*FS, color="#222222")
     ax_ins.set_xlim(-2.0, 46.0)
     ax_ins.set_ylim(99.28, 99.67)
-    ax_ins.set_title(f"Linear Zoom: Elite Regime (<45x {fastest_short}, >99.3% F1)", fontsize=7.2, pad=4)
-    ax_ins.tick_params(labelsize=6.8)
+    ax_ins.set_title("Zoom: 10 Hz detectors" if paper else f"Linear Zoom: Elite Regime (<45x {fastest_short}, >99.3% F1)", fontsize=7.2*FS, pad=4)
+    ax_ins.tick_params(labelsize=6.8*(1.25 if paper else 1.0))
     ax_ins.grid(True, linestyle="--", linewidth=0.4, alpha=0.4)
     if not off_scale.empty:
         parts = [f"{clean_name(r['detector'])} ({r['test_F1']:.2f}%, {r['rel_rt']:,.0f}x)" for _, r in off_scale.iterrows()]
+        print("  off-scale:", "; ".join(parts))
         mid = (len(parts) + 1) // 2
         line1 = "Off-scale slower/lower-F1:  " + "  |  ".join(parts[:mid])
         line2 = "  |  ".join(parts[mid:]) if len(parts) > mid else ""
         banner_txt = f"{line1}\n{line2}" if line2 else line1
-        ax_sc.text(0.02, 0.018, banner_txt, transform=ax_sc.transAxes, fontsize=6.3, color="#8b0000", linespacing=1.35, bbox=dict(boxstyle="round,pad=0.28", facecolor="#fdecea", edgecolor="#e5989b", linewidth=0.8))
+        if not paper:
+          ax_sc.text(0.02, 0.018, banner_txt, transform=ax_sc.transAxes, fontsize=6.3*FS, color="#8b0000", linespacing=1.35, bbox=dict(boxstyle="round,pad=0.28", facecolor="#fdecea", edgecolor="#e5989b", linewidth=0.8))
     ax_sc.set_xlim(-5.0, 152.0)
     ax_sc.set_ylim(82.0, 100.5)
-    ax_sc.set_xlabel(f"Relative Compute Time (x {fastest_short}, linear scale, lower is faster)")
-    ax_sc.set_ylabel("Pooled Test Set F1 (%, raw +/-150 ms)")
-    ax_sc.set_title(f"A. Accuracy vs. Relative Speed (All {len(sub)} Detectors, Linear)", fontsize=10.2, loc="left", pad=10)
+    ax_sc.set_xlabel(f"Detection time (× {fastest_short})" if paper else f"Relative Compute Time (x {fastest_short}, linear scale, lower is faster)", fontsize=10*FS if paper else None)
+    ax_sc.set_ylabel("Pooled test F1 (%)" if paper else "Pooled Test Set F1 (%, raw +/-150 ms)", fontsize=10*FS if paper else None)
+    ax_sc.tick_params(labelsize=10*FS if paper else None)
+    ax_sc.set_title("A" if paper else f"A. Accuracy vs. Relative Speed (All {len(sub)} Detectors, Linear)", fontsize=10.2*FS, loc="left", pad=10)
     ax_sc.grid(True, linestyle="--", linewidth=0.5, alpha=0.45)
 
     pt = pd.read_csv(paired_test_path)
@@ -605,9 +637,9 @@ def plot_speed_accuracy_cleansweep(
     # One symmetric-log axis (linear within +/-1 F1 point): test set plus each held-out database as its own series.
     # Held-out databases are not pooled: LTAFDB's 9 M beats would dominate any beat-pooled held-out F1.
     ax_sw_r.remove()
-    series = [("Test set (274 recs)", pt.set_index("comparator"), "o", "#111111")]
+    series = [("Test" if paper else "Test set (274 recs)", pt.set_index("comparator"), "o", "#111111")]
     for (lab, path), col, mk in zip(heldout_paired, HELDOUT_COLORS, HELDOUT_MARKERS):
-        series.append((lab, path, mk, col))
+        series.append(("Held out (equal weight)" if paper else lab, path, mk, col))
     offs = np.linspace(-0.3, 0.3, len(series))
     for k, (lab, P, mk, col) in enumerate(series):
         first = True
@@ -623,6 +655,7 @@ def plot_speed_accuracy_cleansweep(
     ax_sw_l.set_xscale("symlog", linthresh=1.0, linscale=0.8)
     ax_sw_l.set_xlim(-12, 90)
     ax_sw_l.set_xticks([-10, -1, 0, 1, 10, 50])
+    ax_sw_l.tick_params(axis="x", labelsize=10*FS if paper else None)
     ax_sw_l.set_xticklabels(["-10", "-1", "0", "1", "10", "50"])
     ax_sw_l.set_ylim(n_comp - 0.5, -0.5)
     ax_sw_l.grid(True, axis="x", linestyle="--", linewidth=0.5, alpha=0.45)
@@ -638,24 +671,26 @@ def plot_speed_accuracy_cleansweep(
             if c in P.index:
                 v.append(str(P.loc[c]["verdict"]))
         nb = sum(x == "reference better" for x in v); nw = sum(x == "reference worse" for x in v)
-        ax_sw_l.text(1.03, i, f"{nb}/{len(v) - nb - nw}/{nw}", transform=ax_sw_l.get_yaxis_transform(), va="center", ha="left", fontsize=7.4, color="#222222")
-    ax_sw_l.text(1.03, -0.85, "Better / tied / worse\n(test, held out)", transform=ax_sw_l.get_yaxis_transform(), ha="left", va="bottom", fontsize=7.4, fontweight="bold")
+        ax_sw_l.text(1.03, i, f"{nb}/{len(v) - nb - nw}/{nw}", transform=ax_sw_l.get_yaxis_transform(), va="center", ha="left", fontsize=7.4*FS, color="#222222")
+    ax_sw_l.text(1.03, -0.85, "Better/\ntied/worse" if paper else "Better / tied / worse\n(test, held out)", transform=ax_sw_l.get_yaxis_transform(), ha="left", va="bottom", fontsize=7.4*FS, fontweight="bold")
     ax_sw_l.set_yticks(y_c)
     ylabels = [f"#{r['rank']} {r['comp_clean']}" for _, r in pt.iterrows()]
-    ax_sw_l.set_yticklabels(ylabels, fontsize=8.0)
+    ax_sw_l.set_yticklabels(ylabels, fontsize=8.0*(1.12 if paper else 1.0))
     for tick, (_, r) in zip(ax_sw_l.get_yticklabels(), pt.iterrows()):
         if is_ours(r["comparator"]):
             tick.set_color(MID_GREEN)
             tick.set_fontweight("bold")
-    ax_sw_l.set_title("B. Paired dF1, Fusion minus each detector", fontsize=10.2, loc="left", pad=10)
-    ax_sw_l.set_xlabel("Paired dF1 (F1 points, 95% bootstrap CI; symmetric log scale, linear within +/-1)", fontsize=8.8, labelpad=2)
-    ax_sw_l.legend(loc="upper center", bbox_to_anchor=(0.5, -0.075), ncol=2, fontsize=7.6, frameon=False)
-    fig.subplots_adjust(bottom=0.13)
+    ax_sw_l.set_title("B" if paper else "B. Paired dF1, Fusion minus each detector", fontsize=10.2*FS, loc="left", pad=10)
+    ax_sw_l.set_xlabel("ΔF1, Fusion minus detector (F1 points)" if paper else "Paired dF1 (F1 points, 95% bootstrap CI; symmetric log scale, linear within +/-1)", fontsize=8.8*FS, labelpad=2)
+    ax_sw_l.legend(loc="upper center", bbox_to_anchor=(0.5, -0.075), ncol=2, fontsize=7.6*FS, frameon=False)
+    fig.subplots_adjust(bottom=0.15 if paper else 0.13)
     tot = totals_text(dataset_totals(per_record_path))
-    fig.suptitle(f"Speed-Accuracy Trade-off and Paired Comparison, {len(sub)} Detectors (Raw +/-150 ms{', ' + tot if tot else ''})", fontsize=12.4, y=0.965)
+    if not paper:
+      fig.suptitle(f"Speed-Accuracy Trade-off and Paired Comparison, {len(sub)} Detectors (Raw +/-150 ms{', ' + tot if tot else ''})", fontsize=12.4*FS, y=0.965)
     os.makedirs(out_dir, exist_ok=True)
-    fig.savefig(os.path.join(out_dir, f"{stem}.png"), dpi=300)
-    fig.savefig(os.path.join(out_dir, f"{stem}.pdf"))
+    kw = dict(bbox_inches="tight", pad_inches=0.05) if paper else {}
+    fig.savefig(os.path.join(out_dir, f"{stem}.png"), dpi=300, **kw)
+    fig.savefig(os.path.join(out_dir, f"{stem}.pdf"), **kw)
     plt.close(fig)
     print(f"  Saved {stem}.png and {stem}.pdf -> {out_dir}/")
 
@@ -677,6 +712,7 @@ def main() -> int:
     ap.add_argument("--csv-dir", default=None, help="Alias for --results")
     ap.add_argument("--out", default="figures", help="Output folder for figures")
     ap.add_argument("--out-dir", default=None, help="Alias for --out")
+    ap.add_argument("--paper", action="store_true", help="also write fig_comprehensive_raw150_paper (journal layout: no title or footnotes, larger text)")
     args = ap.parse_args()
 
     results_dir = Path(args.csv_dir or args.results)
@@ -715,6 +751,8 @@ def main() -> int:
 
     # Fig 1a: raw 150, the AAMI standard condition
     plot_three_panel_benchmark(summary_path, rr_path, per_record_path, str(out_dir), variant="raw", tol_ms=150.0, stem="fig_comprehensive_raw150", paired_path=paired_test_path)
+    if args.paper:
+        plot_three_panel_benchmark(summary_path, rr_path, per_record_path, str(out_dir), variant="raw", tol_ms=150.0, stem="fig_comprehensive_raw150_paper", paired_path=paired_test_path, paper=True)
 
     # Fig 1b: offset-corrected 75, only if that variant is in summary.csv
     try:
@@ -733,6 +771,8 @@ def main() -> int:
         print("\n[clean-sweep] SKIP: no paired_raw_150.csv in --results, cannot build Fig 2")
     else:
         plot_speed_accuracy_cleansweep(summary_path, paired_test_path, paired_ltaf_path, per_record_path, str(out_dir))
+        if args.paper:
+            plot_speed_accuracy_cleansweep(summary_path, paired_test_path, paired_ltaf_path, per_record_path, str(out_dir), stem="fig_speed_accuracy_cleansweep_paper", paper=True)
 
     print(f"\nDone. Check {out_dir}/ for new .png / .pdf timestamps.")
     return 0
