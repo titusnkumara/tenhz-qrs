@@ -40,6 +40,7 @@ def main():
     ap.add_argument("--out", default="figures")
     ap.add_argument("--variant", default="raw", choices=["raw", "offset_corrected"])
     ap.add_argument("--tol", type=float, default=150.0, help="matching tolerance in ms (default 150)")
+    ap.add_argument("--paper", action="store_true", help="also write fig_nstdb_snr_paper (journal layout: no title or footnote, larger text)")
     a = ap.parse_args()
 
     R = pd.read_csv(os.path.join(a.results, "per_record.csv"), dtype={"record": str}, keep_default_na=False,
@@ -64,32 +65,47 @@ def main():
     others = [m for m in F.index if m not in OURS]
     x = np.arange(len(snrs))
 
-    fig, axes = plt.subplots(1, 2, figsize=(14, 5.2), sharex=True)
-    for ax, (lo, hi), title in zip(axes, [(0, 101), (70, 100.6)], ["All detectors", "Zoom: 70-100%"]):
-        for m in others:
-            ax.plot(x, F.loc[m], color="0.7", lw=1.0, alpha=0.9, zorder=1)
-        ax.plot(x, best, color="black", lw=1.4, ls="--", zorder=2, label="best of all detectors")
-        for m, (c, mk, lw) in OURS.items():
-            if m in F.index:
-                ax.plot(x, F.loc[m], color=c, lw=lw, marker=mk, ms=6, zorder=3,
-                        label=competitors.LABEL[m].replace(" (10 Hz, exploratory)", " (10 Hz)"))
-        ax.plot([], [], color="0.7", lw=1.2, label=f"{len(others)} other detectors")
-        ax.set_ylim(lo, hi)
-        ax.set_xticks(x)
-        ax.set_xticklabels([f"{v:+d}" if v < 0 else f"{v}" for v in snrs])
-        ax.set_xlabel("SNR of added electrode-motion noise (dB)  -  noisier to the right")
-        ax.set_title(title, loc="left", fontsize=10.5)
-        ax.grid(alpha=0.25)
-    axes[0].set_ylabel(f"F1 (%), {a.variant.replace('_', ' ')} +/-{a.tol:g} ms, pooled over records 118 and 119")
-    axes[1].legend(loc="lower left", fontsize=8.5, frameon=True)
+    def draw(paper):
+        FS = 1.35 if paper else 1.0
+        fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.6) if paper else (14, 5.2), sharex=True)
+        titles = ["A", "B   70–100%"] if paper else ["All detectors", "Zoom: 70-100%"]
+        for ax, (lo, hi), title in zip(axes, [(0, 101), (70, 100.6)], titles):
+            for m in others:
+                ax.plot(x, F.loc[m], color="0.7", lw=1.0, alpha=0.9, zorder=1)
+            ax.plot(x, best, color="black", lw=1.4, ls="--", zorder=2, label="best of all detectors")
+            for m, (c, mk, lw) in OURS.items():
+                if m in F.index:
+                    ax.plot(x, F.loc[m], color=c, lw=lw, marker=mk, ms=6, zorder=3,
+                            label=competitors.LABEL[m].replace(" (10 Hz, exploratory)", " (10 Hz)"))
+            ax.plot([], [], color="0.7", lw=1.2, label=f"{len(others)} other detectors")
+            ax.set_ylim(lo, hi)
+            ax.set_xticks(x)
+            ax.set_xticklabels([f"{v:+d}".replace("-", "−") if v < 0 else f"{v}" for v in snrs])
+            ax.set_xlabel("SNR of added noise (dB)" if paper else "SNR of added electrode-motion noise (dB)  -  noisier to the right", fontsize=10 * FS)
+            ax.tick_params(labelsize=9.5 * FS)
+            ax.set_title(title, loc="left", fontsize=10.5 * FS)
+            ax.grid(alpha=0.25)
+        axes[0].set_ylabel("F1 (%)" if paper else f"F1 (%), {a.variant.replace('_', ' ')} +/-{a.tol:g} ms, pooled over records 118 and 119", fontsize=10 * FS)
+        axes[1].legend(loc="lower left", fontsize=8.5 * (1.2 if paper else 1.0), frameon=True)
+        stem = "fig_nstdb_snr_paper" if paper else "fig_nstdb_snr"
+        if paper:
+            fig.tight_layout()
+            kw = dict(bbox_inches="tight", pad_inches=0.05)
+        else:
+            fig.suptitle(f"NSTDB: F1 against noise level, {n_det} detectors", fontsize=12.5, y=0.99)
+            fig.text(0.01, 0.005, "MIT-BIH Noise Stress Test Database: records 118 and 119 with added electrode-motion noise. "
+                     f"Each point pools the two records at that SNR ({n_beats:,} beats).", fontsize=8, color="0.3")
+            fig.tight_layout(rect=(0, 0.03, 1, 0.96))
+            kw = {}
+        for ext in ("png", "pdf"):
+            fig.savefig(os.path.join(a.out, f"{stem}.{ext}"), dpi=300 if paper else 200, **kw)
+        plt.close(fig)
     n_det = len(F.index)
-    fig.suptitle(f"NSTDB: F1 against noise level, {n_det} detectors", fontsize=12.5, y=0.99)
     n_beats = int(g[g.method == "fusion"].groupby("snr").apply(lambda d: (d.tp + d.fn).sum(), include_groups=False).iloc[0])
-    fig.text(0.01, 0.005, "MIT-BIH Noise Stress Test Database: records 118 and 119 with added electrode-motion noise. "
-             f"Each point pools the two records at that SNR ({n_beats:,} beats).", fontsize=8, color="0.3")
-    fig.tight_layout(rect=(0, 0.03, 1, 0.96))
-    for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(a.out, f"fig_nstdb_snr.{ext}"), dpi=200)
+    print("beats per SNR level:", n_beats, "detectors:", n_det)
+    draw(False)
+    if a.paper:
+        draw(True)
     print(f"saved fig_nstdb_snr.png / .pdf and nstdb_snr.csv in {a.out}")
     show = F.loc[[m for m in OURS if m in F.index]].rename(index=lambda m: competitors.LABEL[m])
     show.loc["best of all"] = best
