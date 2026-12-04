@@ -29,3 +29,7 @@ The Wilcoxon test is significant in both, but the paired CI includes 0, so by th
 
 All detectors: `summary.md`, `paired_raw_150_gudb*.md`, `rr_error_gudb*.md`, `f1_by_task.csv`.
 Heart rates stay below 180 bpm, so this database does not test the fast-beat weakness.
+
+## Update (4 December 2026): matched filter added
+
+The py-ecg-detectors matched filter, which had no GUDB result in the run above because the package was not installed in that environment, was run afterwards with the same code and records (`results/matched_filter_240/`). It scores 98.16 (chest strap) and 97.96 (Einthoven II). Fusion is significantly better than it on the chest strap (+1.6 F1 [1.0, 2.4]). With it included, Fusion is significantly better than 22 of 23 detectors on the chest strap, tied with kalidas2017. The pre-registered statements above are unchanged; the tables in this folder now include the matched filter.

@@ -24,6 +24,7 @@
 | pantompkins1985 | 53.33 | +40.50 [+35.37, +45.64] | 3.89e-36 | 222 / 8 / 20 | reference better |
 | elgendi2013 | 52.64 | +41.18 [+36.37, +46.11] | 7.51e-39 | 232 / 12 / 6 | reference better |
 | ssf | 51.93 | +41.89 [+35.27, +48.28] | 2.26e-33 | 198 / 10 / 42 | reference better |
+| Matched filter (py-ecg-detectors) | 51.37 | +42.45 [+38.14, +46.68] | 2.55e-39 | 237 / 5 / 8 | reference better |
 | martinez2004 | 48.24 | +45.58 [+39.34, +51.87] | 2.27e-35 | 211 / 9 / 30 | reference better |
 | christov2004 | 44.67 | +49.16 [+46.04, +52.15] | 1.42e-37 | 227 / 14 / 9 | reference better |
 | gamboa2008 | 44.29 | +49.54 [+47.08, +52.05] | 1.66e-38 | 230 / 9 / 11 | reference better |
@@ -51,10 +52,11 @@
 | pantompkins1985 | 53.33 | +36.89 [+31.76, +41.99] | 9.33e-36 | 217 / 14 / 19 | reference better |
 | elgendi2013 | 52.64 | +37.58 [+32.64, +42.66] | 2.24e-34 | 221 / 21 / 8 | reference better |
 | ssf | 51.93 | +38.29 [+31.92, +44.73] | 2.28e-31 | 193 / 21 / 36 | reference better |
+| Matched filter (py-ecg-detectors) | 51.37 | +38.85 [+34.66, +42.90] | 4.32e-38 | 229 / 11 / 10 | reference better |
 | martinez2004 | 48.24 | +41.98 [+35.65, +48.26] | 8.1e-34 | 205 / 17 / 28 | reference better |
 | christov2004 | 44.67 | +45.56 [+42.44, +48.65] | 1.9e-34 | 219 / 19 / 12 | reference better |
 | gamboa2008 | 44.29 | +45.93 [+42.76, +48.96] | 1.26e-33 | 215 / 28 / 7 | reference better |
-| engzeemod2012 | 41.82 | +48.41 [+43.53, +53.47] | 3.04e-38 | 231 / 5 / 14 | reference better |
+| engzeemod2012 | 41.82 | +48.41 [+43.53, +53.47] | 3.18e-38 | 231 / 5 / 14 | reference better |
 
 ## Fusion (10 Hz, exploratory) against each other detector (reference F1 95.04)
 
@@ -78,6 +80,7 @@
 | pantompkins1985 | 53.33 | +41.72 [+36.55, +46.88] | 2.43e-36 | 220 / 4 / 26 | reference better |
 | elgendi2013 | 52.64 | +42.40 [+37.59, +47.41] | 1.79e-38 | 231 / 10 / 9 | reference better |
 | ssf | 51.93 | +43.11 [+36.50, +49.56] | 5.24e-33 | 194 / 12 / 44 | reference better |
+| Matched filter (py-ecg-detectors) | 51.37 | +43.67 [+39.38, +47.78] | 1.21e-38 | 233 / 4 / 13 | reference better |
 | martinez2004 | 48.24 | +46.80 [+40.60, +53.18] | 5.25e-35 | 208 / 7 / 35 | reference better |
 | christov2004 | 44.67 | +50.38 [+47.16, +53.43] | 1.36e-36 | 227 / 12 / 11 | reference better |
 | gamboa2008 | 44.29 | +50.76 [+48.22, +53.27] | 1.27e-37 | 229 / 10 / 11 | reference better |

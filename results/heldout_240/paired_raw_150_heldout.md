@@ -19,6 +19,7 @@ Fusion: 98.08
 | kalidas2017 | 86.49 | +11.59 [+9.73, +13.59] | reference better |
 | hamilton2002 | 85.72 | +12.36 [+10.78, +14.04] | reference better |
 | pantompkins1985 | 85.33 | +12.75 [+11.17, +14.37] | reference better |
+| pyecg_matched | 85.19 | +12.89 [+11.37, +14.50] | reference better |
 | xqrs | 85.08 | +13.00 [+10.85, +15.19] | reference better |
 | zong2003 | 84.75 | +13.33 [+11.98, +14.59] | reference better |
 | christov2004 | 79.64 | +18.44 [+16.94, +19.84] | reference better |

@@ -20,14 +20,15 @@
 | emrich2023 | 74.93 | +19.27 [+15.42, +23.53] | 5.93e-20 | 145 / 38 / 67 | reference better |
 | kalidas2017 | 61.99 | +32.21 [+26.72, +38.17] | 5.33e-33 | 203 / 20 / 27 | reference better |
 | pantompkins1985 | 59.98 | +34.23 [+29.49, +39.28] | 7.92e-34 | 213 / 11 / 26 | reference better |
+| Matched filter (py-ecg-detectors) | 59.83 | +34.38 [+30.02, +38.96] | 3.12e-37 | 223 / 12 / 15 | reference better |
 | gamboa2008 | 59.75 | +34.45 [+32.54, +36.46] | 1.29e-36 | 226 / 14 / 10 | reference better |
 | hamilton2002 | 59.37 | +34.84 [+30.06, +39.94] | 2.67e-33 | 208 / 15 / 27 | reference better |
 | WFDB xqrs | 59.16 | +35.04 [+28.67, +41.23] | 4.87e-28 | 169 / 21 / 60 | reference better |
-| elgendi2013 | 53.92 | +40.28 [+35.48, +45.24] | 8.69e-39 | 231 / 13 / 6 | reference better |
+| elgendi2013 | 53.92 | +40.28 [+35.48, +45.24] | 9.08e-39 | 231 / 13 / 6 | reference better |
 | christov2004 | 52.23 | +41.98 [+38.98, +44.82] | 3.02e-35 | 215 / 21 / 14 | reference better |
 | ssf | 51.95 | +42.25 [+35.55, +48.61] | 2.48e-33 | 198 / 11 / 41 | reference better |
 | martinez2004 | 48.48 | +45.72 [+39.59, +52.04] | 2.61e-35 | 210 / 10 / 30 | reference better |
-| engzeemod2012 | 42.93 | +51.28 [+46.27, +56.70] | 1.96e-38 | 229 / 5 / 16 | reference better |
+| engzeemod2012 | 42.93 | +51.28 [+46.27, +56.70] | 2.05e-38 | 229 / 5 / 16 | reference better |
 
 ## TiTen (10 Hz) against each other detector (reference F1 90.82)
 
@@ -47,6 +48,7 @@
 | emrich2023 | 74.93 | +15.89 [+12.08, +20.04] | 8.5e-12 | 133 / 62 / 55 | reference better |
 | kalidas2017 | 61.99 | +28.83 [+23.75, +34.38] | 5.74e-32 | 197 / 21 / 32 | reference better |
 | pantompkins1985 | 59.98 | +30.84 [+26.23, +35.43] | 8.93e-33 | 204 / 23 / 23 | reference better |
+| Matched filter (py-ecg-detectors) | 59.83 | +30.99 [+26.81, +35.31] | 7.12e-35 | 218 / 17 / 15 | reference better |
 | gamboa2008 | 59.75 | +31.07 [+28.51, +33.51] | 1.38e-27 | 208 / 35 / 7 | reference better |
 | hamilton2002 | 59.37 | +31.45 [+26.83, +36.28] | 8.85e-33 | 202 / 23 / 25 | reference better |
 | WFDB xqrs | 59.16 | +31.66 [+25.42, +37.84] | 6.5e-25 | 158 / 35 / 57 | reference better |
@@ -54,7 +56,7 @@
 | christov2004 | 52.23 | +38.59 [+35.51, +41.64] | 1.83e-31 | 206 / 29 / 15 | reference better |
 | ssf | 51.95 | +38.87 [+32.45, +45.31] | 2.26e-31 | 192 / 22 / 36 | reference better |
 | martinez2004 | 48.48 | +42.34 [+36.11, +48.60] | 7.56e-34 | 205 / 17 / 28 | reference better |
-| engzeemod2012 | 42.93 | +47.89 [+42.89, +53.09] | 1.63e-37 | 226 / 7 / 17 | reference better |
+| engzeemod2012 | 42.93 | +47.89 [+42.89, +53.09] | 1.7e-37 | 226 / 7 / 17 | reference better |
 
 ## Fusion (10 Hz, exploratory) against each other detector (reference F1 95.40)
 
@@ -74,10 +76,11 @@
 | emrich2023 | 74.93 | +20.47 [+16.61, +24.74] | 2.04e-23 | 153 / 21 / 76 | reference better |
 | kalidas2017 | 61.99 | +33.41 [+27.97, +39.38] | 1.16e-33 | 202 / 11 / 37 | reference better |
 | pantompkins1985 | 59.98 | +35.43 [+30.77, +40.47] | 1.19e-34 | 210 / 8 / 32 | reference better |
+| Matched filter (py-ecg-detectors) | 59.83 | +35.58 [+31.24, +40.19] | 2.07e-37 | 225 / 7 / 18 | reference better |
 | gamboa2008 | 59.75 | +35.65 [+33.69, +37.73] | 1.25e-34 | 225 / 14 / 11 | reference better |
 | hamilton2002 | 59.37 | +36.04 [+31.25, +41.21] | 8.68e-35 | 211 / 8 / 31 | reference better |
 | WFDB xqrs | 59.16 | +36.24 [+29.91, +42.53] | 5.3e-29 | 169 / 14 / 67 | reference better |
-| elgendi2013 | 53.92 | +41.48 [+36.71, +46.52] | 2.71e-38 | 229 / 11 / 10 | reference better |
+| elgendi2013 | 53.92 | +41.48 [+36.71, +46.52] | 2.83e-38 | 229 / 11 / 10 | reference better |
 | christov2004 | 52.23 | +43.18 [+40.13, +46.17] | 1.25e-34 | 217 / 18 / 15 | reference better |
 | ssf | 51.95 | +43.45 [+36.81, +49.88] | 5.59e-33 | 193 / 13 / 44 | reference better |
 | martinez2004 | 48.48 | +46.92 [+40.81, +53.33] | 5.79e-35 | 208 / 7 / 35 | reference better |

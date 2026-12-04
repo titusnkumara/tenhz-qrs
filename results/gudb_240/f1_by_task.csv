@@ -17,6 +17,7 @@ gudb,hand_bike,minel,4172,39,9,99.43
 gudb,hand_bike,nabian2018,2696,1330,1485,65.7
 gudb,hand_bike,neurokit,4155,29,26,99.34
 gudb,hand_bike,pantompkins1985,4165,212,16,97.34
+gudb,hand_bike,pyecg_matched,4138,244,43,96.65
 gudb,hand_bike,rodrigues2021,4178,49,3,99.38
 gudb,hand_bike,ssf,4004,75,177,96.95
 gudb,hand_bike,titen,4174,48,7,99.35
@@ -40,6 +41,7 @@ gudb,jogging,minel,6080,36,252,97.69
 gudb,jogging,nabian2018,2935,1553,3397,54.25
 gudb,jogging,neurokit,6056,33,276,97.51
 gudb,jogging,pantompkins1985,6277,53,55,99.15
+gudb,jogging,pyecg_matched,6238,122,94,98.3
 gudb,jogging,rodrigues2021,6014,57,318,96.98
 gudb,jogging,ssf,5901,852,431,90.19
 gudb,jogging,titen,6077,24,255,97.76
@@ -63,6 +65,7 @@ gudb,maths,minel,4320,8,0,99.91
 gudb,maths,nabian2018,2724,1523,1596,63.59
 gudb,maths,neurokit,4287,24,33,99.34
 gudb,maths,pantompkins1985,4310,103,10,98.71
+gudb,maths,pyecg_matched,4299,61,21,99.06
 gudb,maths,rodrigues2021,4314,30,6,99.58
 gudb,maths,ssf,4022,38,298,95.99
 gudb,maths,titen,4319,46,1,99.46
@@ -86,6 +89,7 @@ gudb,sitting,minel,3911,5,0,99.94
 gudb,sitting,nabian2018,2404,1470,1507,61.76
 gudb,sitting,neurokit,3860,45,51,98.77
 gudb,sitting,pantompkins1985,3904,116,7,98.45
+gudb,sitting,pyecg_matched,3896,186,15,97.49
 gudb,sitting,rodrigues2021,3910,38,1,99.5
 gudb,sitting,ssf,3748,2,163,97.85
 gudb,sitting,titen,3910,41,1,99.47
@@ -109,6 +113,7 @@ gudb,walking,minel,4478,6,0,99.93
 gudb,walking,nabian2018,2857,1567,1621,64.19
 gudb,walking,neurokit,4407,59,71,98.55
 gudb,walking,pantompkins1985,4466,294,12,96.69
+gudb,walking,pyecg_matched,4450,50,28,99.13
 gudb,walking,rodrigues2021,4477,31,1,99.64
 gudb,walking,ssf,4252,12,226,97.28
 gudb,walking,titen,4469,14,9,99.74
@@ -132,6 +137,7 @@ gudbe,hand_bike,minel,4211,16,7,99.73
 gudbe,hand_bike,nabian2018,3740,340,478,90.14
 gudbe,hand_bike,neurokit,4187,25,31,99.34
 gudbe,hand_bike,pantompkins1985,4182,112,36,98.26
+gudbe,hand_bike,pyecg_matched,4192,129,26,98.18
 gudbe,hand_bike,rodrigues2021,4215,56,3,99.3
 gudbe,hand_bike,ssf,4214,553,4,93.8
 gudbe,hand_bike,titen,4196,16,22,99.55
@@ -155,6 +161,7 @@ gudbe,jogging,minel,2212,23,121,96.85
 gudbe,jogging,nabian2018,1459,147,874,74.08
 gudbe,jogging,neurokit,2183,23,150,96.19
 gudbe,jogging,pantompkins1985,2315,41,18,98.74
+gudbe,jogging,pyecg_matched,2280,99,53,96.77
 gudbe,jogging,rodrigues2021,2255,37,78,97.51
 gudbe,jogging,ssf,2324,806,9,85.08
 gudbe,jogging,titen,2209,35,124,96.53
@@ -178,6 +185,7 @@ gudbe,maths,minel,4168,8,2,99.88
 gudbe,maths,nabian2018,3675,378,495,89.38
 gudbe,maths,neurokit,4158,5,12,99.8
 gudbe,maths,pantompkins1985,4156,19,14,99.6
+gudbe,maths,pyecg_matched,4136,60,34,98.88
 gudbe,maths,rodrigues2021,4168,28,2,99.64
 gudbe,maths,ssf,4170,22,0,99.74
 gudbe,maths,titen,4166,6,4,99.88
@@ -201,6 +209,7 @@ gudbe,sitting,minel,3911,3,0,99.96
 gudbe,sitting,nabian2018,3456,427,455,88.68
 gudbe,sitting,neurokit,3902,2,9,99.86
 gudbe,sitting,pantompkins1985,3900,14,11,99.68
+gudbe,sitting,pyecg_matched,3871,78,40,98.5
 gudbe,sitting,rodrigues2021,3911,24,0,99.69
 gudbe,sitting,ssf,3910,2,1,99.96
 gudbe,sitting,titen,3911,3,0,99.96
@@ -224,6 +233,7 @@ gudbe,walking,minel,4304,14,2,99.81
 gudbe,walking,nabian2018,3490,630,816,82.84
 gudbe,walking,neurokit,4275,12,31,99.5
 gudbe,walking,pantompkins1985,4274,319,32,96.06
+gudbe,walking,pyecg_matched,4243,197,63,97.03
 gudbe,walking,rodrigues2021,4305,32,1,99.62
 gudbe,walking,ssf,4282,104,24,98.53
 gudbe,walking,titen,4293,25,13,99.56

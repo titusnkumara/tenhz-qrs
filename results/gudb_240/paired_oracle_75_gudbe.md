@@ -22,12 +22,13 @@
 | hamilton2002 | 94.91 | +4.38 [+3.04, +5.89] | 5.26e-14 | 91 / 5 / 10 | reference better |
 | engzeemod2012 | 94.58 | +4.70 [+3.10, +6.49] | 1.66e-15 | 94 / 5 / 7 | reference better |
 | pantompkins1985 | 94.02 | +5.27 [+3.44, +7.26] | 3.51e-14 | 92 / 4 / 10 | reference better |
+| Matched filter (py-ecg-detectors) | 91.91 | +7.38 [+5.90, +8.98] | 2.74e-17 | 103 / 0 / 3 | reference better |
 | christov2004 | 90.86 | +8.43 [+5.19, +11.96] | 1.66e-15 | 91 / 2 / 13 | reference better |
 | zong2003 | 85.55 | +13.73 [+11.14, +16.36] | 2.8e-16 | 98 / 2 / 6 | reference better |
 | nabian2018 | 84.77 | +14.52 [+8.86, +20.96] | 1.04e-14 | 89 / 5 / 12 | reference better |
 | elgendi2013 | 84.60 | +14.68 [+11.81, +17.71] | 2.9e-16 | 96 / 2 / 8 | reference better |
 | martinez2004 | 73.65 | +25.63 [+20.01, +32.03] | 9.94e-14 | 79 / 3 / 24 | reference better |
-| gamboa2008 | 29.42 | +69.86 [+68.32, +71.26] | 8.78e-18 | 106 / 0 / 0 | reference better |
+| gamboa2008 | 29.42 | +69.86 [+68.32, +71.26] | 9.18e-18 | 106 / 0 / 0 | reference better |
 
 ## TiTen (10 Hz) against each other detector (reference F1 99.19)
 
@@ -49,12 +50,13 @@
 | hamilton2002 | 94.91 | +4.28 [+2.94, +5.81] | 9.89e-14 | 91 / 6 / 9 | reference better |
 | engzeemod2012 | 94.58 | +4.60 [+3.06, +6.30] | 2.47e-15 | 93 / 4 / 9 | reference better |
 | pantompkins1985 | 94.02 | +5.17 [+3.33, +7.17] | 6.31e-14 | 92 / 5 / 9 | reference better |
+| Matched filter (py-ecg-detectors) | 91.91 | +7.28 [+5.83, +8.83] | 1.88e-17 | 104 / 0 / 2 | reference better |
 | christov2004 | 90.86 | +8.33 [+5.11, +11.80] | 2.39e-15 | 94 / 1 / 11 | reference better |
 | zong2003 | 85.55 | +13.63 [+11.02, +16.21] | 3.12e-16 | 99 / 2 / 5 | reference better |
 | nabian2018 | 84.77 | +14.42 [+8.85, +20.81] | 1.36e-14 | 90 / 3 / 13 | reference better |
 | elgendi2013 | 84.60 | +14.58 [+11.66, +17.60] | 5.29e-16 | 94 / 3 / 9 | reference better |
 | martinez2004 | 73.65 | +25.53 [+19.96, +31.92] | 2.36e-13 | 78 / 0 / 28 | reference better |
-| gamboa2008 | 29.42 | +69.76 [+68.23, +71.17] | 8.78e-18 | 106 / 0 / 0 | reference better |
+| gamboa2008 | 29.42 | +69.76 [+68.23, +71.17] | 9.18e-18 | 106 / 0 / 0 | reference better |
 
 ## Fusion (10 Hz, exploratory) against each other detector (reference F1 99.50)
 
@@ -76,10 +78,11 @@
 | hamilton2002 | 94.91 | +4.60 [+3.28, +6.13] | 1.35e-15 | 94 / 3 / 9 | reference better |
 | engzeemod2012 | 94.58 | +4.92 [+3.25, +6.74] | 3.56e-16 | 96 / 0 / 10 | reference better |
 | pantompkins1985 | 94.02 | +5.49 [+3.71, +7.45] | 1.34e-15 | 96 / 2 / 8 | reference better |
+| Matched filter (py-ecg-detectors) | 91.91 | +7.60 [+6.09, +9.20] | 1.88e-17 | 104 / 0 / 2 | reference better |
 | christov2004 | 90.86 | +8.65 [+5.40, +12.15] | 1e-15 | 93 / 0 / 13 | reference better |
 | zong2003 | 85.55 | +13.95 [+11.35, +16.58] | 1.45e-16 | 99 / 2 / 5 | reference better |
 | nabian2018 | 84.77 | +14.74 [+9.12, +21.21] | 2.55e-15 | 91 / 1 / 14 | reference better |
 | elgendi2013 | 84.60 | +14.90 [+11.94, +18.00] | 3.56e-16 | 96 / 0 / 10 | reference better |
 | martinez2004 | 73.65 | +25.85 [+20.22, +32.25] | 1.61e-13 | 79 / 0 / 27 | reference better |
-| gamboa2008 | 29.42 | +70.08 [+68.63, +71.41] | 8.78e-18 | 106 / 0 / 0 | reference better |
+| gamboa2008 | 29.42 | +70.08 [+68.63, +71.41] | 9.18e-18 | 106 / 0 / 0 | reference better |
 

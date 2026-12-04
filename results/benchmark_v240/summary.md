@@ -81,6 +81,7 @@ Marker offset: median of (detection - reference beat) over matched beats, test s
 | emrich2023 | 74.93 [70.29, 79.20] | 63.60 | 91.19 | -5 | 14.6311 | 0 |
 | kalidas2017 | 61.99 [55.92, 67.68] | 48.91 | 84.63 | +25 | 0.3380 | 0 |
 | pantompkins1985 | 59.98 [54.94, 64.58] | 50.57 | 73.69 | +8 | 22.9945 | 0 |
+| Matched filter (py-ecg-detectors) | 59.83 [55.22, 64.28] | 51.80 | 70.79 | +66 | 1.5322 | 0 |
 | gamboa2008 | 59.75 [57.74, 61.67] | 84.44 | 46.24 | -4 | 0.8860 | 0 |
 | hamilton2002 | 59.37 [54.39, 64.18] | 49.14 | 74.98 | +17 | 23.7837 | 0 |
 | WFDB xqrs | 59.16 [53.09, 65.42] | 43.78 | 91.18 | -6 | 0.4626 | 0 |
@@ -91,11 +92,41 @@ Marker offset: median of (detection - reference beat) over matched beats, test s
 | engzeemod2012 | 42.93 [37.47, 48.09] | 28.82 | 84.12 | -6 | 27.3455 | 0 |
 
 
+## Held-out: GUDB (123 records, 4 h; nothing was tuned on it)
+
+| Detector | F1 [95% CI] | Se | PPV | marker offset (ms) | s per h of ECG | failed |
+|---|---|---|---|---|---|---|
+| MinEl (10 Hz) | 99.23 [98.77, 99.63] | 98.88 | 99.59 | +4 | 0.1658 | 0 |
+| TiTen (10 Hz) | 99.04 [98.54, 99.48] | 98.82 | 99.25 | +4 | 0.3392 | 0 |
+| Fusion (10 Hz, exploratory) | 99.75 [99.61, 99.87] | 99.67 | 99.84 | +5 | 0.4837 | 0 |
+| kalidas2017 | 99.67 [99.49, 99.81] | 99.50 | 99.84 | +27 | 1.2985 | 0 |
+| WFDB gqrs | 99.41 [99.11, 99.65] | 99.43 | 99.38 | -28 | 8.7213 | 0 |
+| hamilton2002 | 99.17 [98.89, 99.41] | 99.39 | 98.95 | +53 | 7.8955 | 0 |
+| elgendi2010 | 98.95 [98.33, 99.45] | 98.58 | 99.33 | +53 | 13.0770 | 0 |
+| rodrigues2021 | 98.85 [98.32, 99.28] | 98.58 | 99.11 | +7 | 4.5139 | 0 |
+| neurokit | 98.60 [97.74, 99.36] | 98.03 | 99.17 | -2 | 4.2662 | 0 |
+| WFDB xqrs | 98.31 [97.00, 99.33] | 99.58 | 97.07 | +6 | 2.0535 | 0 |
+| Matched filter (py-ecg-detectors) | 98.16 [97.27, 98.84] | 99.13 | 97.20 | +99 | 0.8281 | 0 |
+| pantompkins1985 | 98.14 [96.90, 99.15] | 99.57 | 96.74 | +57 | 3.4083 | 0 |
+| manikandan2012 | 97.47 [95.85, 98.78] | 97.76 | 97.19 | +1 | 2.1166 | 0 |
+| emrich2023 | 97.35 [94.95, 99.17] | 97.31 | 97.40 | -0 | 11.1666 | 0 |
+| ssf | 95.07 [91.90, 97.52] | 94.42 | 95.73 | -2 | 3.3783 | 0 |
+| Energy + find_peaks (baseline) | 94.34 [91.83, 96.50] | 92.40 | 96.38 | +6 | 0.5012 | 0 |
+| engzeemod2012 | 90.43 [87.29, 93.14] | 85.24 | 96.28 | +0 | 25.9384 | 0 |
+| christov2004 | 90.12 [87.21, 93.03] | 99.19 | 82.56 | +1 | 57.3475 | 0 |
+| khamis2016 | 85.96 [82.89, 89.27] | 97.26 | 77.02 | +9 | 16.1731 | 0 |
+| zong2003 | 84.22 [81.84, 86.62] | 98.82 | 73.38 | +14 | 64.4649 | 0 |
+| elgendi2013 | 71.64 [68.15, 75.09] | 85.49 | 61.66 | +10 | 3.1839 | 0 |
+| nabian2018 | 61.50 [54.24, 69.07] | 58.63 | 64.66 | -5 | 9.8369 | 0 |
+| gamboa2008 | 61.03 [59.46, 62.61] | 89.09 | 46.41 | -14 | 5.3751 | 0 |
+| martinez2004 | 46.79 [38.69, 55.49] | 34.96 | 70.72 | -0 | 3.0536 | 0 |
+
+
 Fallbacks used (the detector's own library raised an exception on these records):
 
 - emrich2023: 1 record(s), NeuroKit2 raised IndexError; patched copy that skips windows with no candidate peaks (ltafdb/113)
-- manikandan2012: 13 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70)
-- manikandan2012: 30 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100)
+- manikandan2012: 14 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70, gudb/s11_maths)
+- manikandan2012: 35 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100, gudb/s08_hand_bike, gudb/s08_walking, gudb/s12_sitting, gudb/s14_maths, gudb/s22_hand_bike)
 
 # 10 Hz detectors and competitors, matching tolerance +/-75 ms
 
@@ -188,13 +219,44 @@ Marker offset: median of (detection - reference beat) over matched beats, test s
 | christov2004 | 43.97 [41.11, 47.25] | 72.12 | 31.62 | -4 | 32.4825 | 0 |
 | gamboa2008 | 43.29 [40.64, 45.80] | 61.17 | 33.49 | -3 | 0.8860 | 0 |
 | engzeemod2012 | 41.59 [36.18, 46.87] | 27.92 | 81.51 | -5 | 27.3455 | 0 |
+| Matched filter (py-ecg-detectors) | 25.84 [22.35, 29.58] | 22.38 | 30.58 | +25 | 1.5322 | 0 |
+
+
+## Held-out: GUDB (123 records, 4 h; nothing was tuned on it)
+
+| Detector | F1 [95% CI] | Se | PPV | marker offset (ms) | s per h of ECG | failed |
+|---|---|---|---|---|---|---|
+| MinEl (10 Hz) | 99.12 [98.56, 99.59] | 98.77 | 99.48 | +4 | 0.1658 | 0 |
+| TiTen (10 Hz) | 98.98 [98.46, 99.45] | 98.76 | 99.19 | +4 | 0.3392 | 0 |
+| Fusion (10 Hz, exploratory) | 99.69 [99.51, 99.84] | 99.61 | 99.78 | +5 | 0.4837 | 0 |
+| kalidas2017 | 99.39 [99.02, 99.64] | 99.22 | 99.56 | +27 | 1.2985 | 0 |
+| WFDB gqrs | 99.13 [98.50, 99.58] | 99.16 | 99.11 | -28 | 8.7213 | 0 |
+| rodrigues2021 | 98.68 [97.98, 99.24] | 98.42 | 98.95 | +7 | 4.5139 | 0 |
+| neurokit | 98.49 [97.59, 99.27] | 97.92 | 99.06 | -2 | 4.2662 | 0 |
+| WFDB xqrs | 97.82 [96.43, 99.01] | 99.09 | 96.58 | +6 | 2.0535 | 0 |
+| emrich2023 | 97.27 [94.82, 99.09] | 97.22 | 97.31 | -0 | 11.1666 | 0 |
+| elgendi2010 | 97.03 [95.42, 98.36] | 96.66 | 97.40 | +53 | 13.0770 | 0 |
+| hamilton2002 | 96.77 [95.53, 97.81] | 96.98 | 96.55 | +54 | 7.8955 | 0 |
+| manikandan2012 | 96.69 [94.60, 98.38] | 96.97 | 96.41 | +0 | 2.1166 | 0 |
+| ssf | 95.06 [91.87, 97.52] | 94.41 | 95.71 | -2 | 3.3783 | 0 |
+| Energy + find_peaks (baseline) | 94.12 [91.50, 96.37] | 92.18 | 96.15 | +6 | 0.5012 | 0 |
+| engzeemod2012 | 89.86 [86.68, 92.68] | 84.71 | 95.68 | +0 | 25.9384 | 0 |
+| christov2004 | 88.45 [85.03, 91.73] | 97.36 | 81.04 | +2 | 57.3475 | 0 |
+| khamis2016 | 85.46 [82.31, 88.87] | 96.70 | 76.57 | +9 | 16.1731 | 0 |
+| zong2003 | 80.91 [78.45, 83.42] | 94.93 | 70.49 | +14 | 64.4649 | 0 |
+| elgendi2013 | 70.81 [67.22, 74.44] | 84.49 | 60.94 | +10 | 3.1839 | 0 |
+| pantompkins1985 | 66.33 [61.88, 70.70] | 67.29 | 65.38 | +39 | 3.4083 | 0 |
+| nabian2018 | 61.11 [53.72, 68.67] | 58.26 | 64.24 | -5 | 9.8369 | 0 |
+| martinez2004 | 46.57 [38.41, 55.21] | 34.80 | 70.39 | -0 | 3.0536 | 0 |
+| gamboa2008 | 28.93 [27.62, 30.19] | 42.23 | 22.00 | +0 | 5.3751 | 0 |
+| Matched filter (py-ecg-detectors) | 13.48 [9.39, 18.12] | 13.62 | 13.35 | +64 | 0.8281 | 0 |
 
 
 Fallbacks used (the detector's own library raised an exception on these records):
 
 - emrich2023: 1 record(s), NeuroKit2 raised IndexError; patched copy that skips windows with no candidate peaks (ltafdb/113)
-- manikandan2012: 13 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70)
-- manikandan2012: 30 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100)
+- manikandan2012: 14 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70, gudb/s11_maths)
+- manikandan2012: 35 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100, gudb/s08_hand_bike, gudb/s08_walking, gudb/s12_sitting, gudb/s14_maths, gudb/s22_hand_bike)
 
 # 10 Hz detectors and competitors, matching tolerance +/-40 ms
 
@@ -287,13 +349,44 @@ Marker offset: median of (detection - reference beat) over matched beats, test s
 | hamilton2002 | 38.18 [34.35, 42.16] | 31.60 | 48.23 | +19 | 23.7837 | 0 |
 | christov2004 | 31.27 [28.00, 35.15] | 51.30 | 22.49 | -3 | 32.4825 | 0 |
 | elgendi2010 | 30.49 [26.36, 34.84] | 31.45 | 29.59 | +19 | 25.1070 | 0 |
+| Matched filter (py-ecg-detectors) | 15.32 [12.69, 18.03] | 13.27 | 18.13 | +14 | 1.5322 | 0 |
+
+
+## Held-out: GUDB (123 records, 4 h; nothing was tuned on it)
+
+| Detector | F1 [95% CI] | Se | PPV | marker offset (ms) | s per h of ECG | failed |
+|---|---|---|---|---|---|---|
+| MinEl (10 Hz) | 98.67 [98.06, 99.20] | 98.31 | 99.02 | +4 | 0.1658 | 0 |
+| TiTen (10 Hz) | 98.85 [98.31, 99.34] | 98.64 | 99.07 | +4 | 0.3392 | 0 |
+| Fusion (10 Hz, exploratory) | 99.39 [99.13, 99.61] | 99.31 | 99.47 | +5 | 0.4837 | 0 |
+| WFDB gqrs | 98.51 [97.55, 99.22] | 98.53 | 98.48 | -28 | 8.7213 | 0 |
+| neurokit | 98.40 [97.46, 99.21] | 97.84 | 98.98 | -2 | 4.2662 | 0 |
+| rodrigues2021 | 98.21 [97.26, 98.97] | 97.95 | 98.48 | +7 | 4.5139 | 0 |
+| WFDB xqrs | 97.59 [96.10, 98.86] | 98.86 | 96.36 | +6 | 2.0535 | 0 |
+| emrich2023 | 97.24 [94.80, 99.08] | 97.20 | 97.28 | -0 | 11.1666 | 0 |
+| ssf | 95.03 [91.85, 97.51] | 94.38 | 95.69 | -2 | 3.3783 | 0 |
+| kalidas2017 | 94.67 [91.11, 97.55] | 94.51 | 94.84 | +26 | 1.2985 | 0 |
+| manikandan2012 | 94.35 [91.42, 96.90] | 94.63 | 94.08 | +0 | 2.1166 | 0 |
+| Energy + find_peaks (baseline) | 93.83 [91.16, 96.14] | 91.90 | 95.85 | +6 | 0.5012 | 0 |
+| engzeemod2012 | 89.72 [86.50, 92.54] | 84.57 | 95.53 | +0 | 25.9384 | 0 |
+| christov2004 | 86.08 [81.91, 89.92] | 94.75 | 78.86 | +2 | 57.3475 | 0 |
+| khamis2016 | 84.96 [81.66, 88.43] | 96.12 | 76.12 | +9 | 16.1731 | 0 |
+| zong2003 | 75.56 [72.11, 78.86] | 88.66 | 65.84 | +12 | 64.4649 | 0 |
+| elgendi2013 | 70.16 [66.53, 73.89] | 83.72 | 60.38 | +9 | 3.1839 | 0 |
+| nabian2018 | 61.09 [53.71, 68.65] | 58.24 | 64.22 | -5 | 9.8369 | 0 |
+| pantompkins1985 | 47.00 [42.40, 51.82] | 47.69 | 46.33 | +28 | 3.4083 | 0 |
+| martinez2004 | 46.52 [38.34, 55.17] | 34.76 | 70.31 | -0 | 3.0536 | 0 |
+| gamboa2008 | 27.76 [26.57, 28.88] | 40.52 | 21.11 | +0 | 5.3751 | 0 |
+| hamilton2002 | 26.26 [22.76, 29.75] | 26.32 | 26.20 | +27 | 7.8955 | 0 |
+| elgendi2010 | 22.19 [16.51, 28.31] | 22.11 | 22.28 | +8 | 13.0770 | 0 |
+| Matched filter (py-ecg-detectors) | 2.91 [2.05, 3.87] | 2.94 | 2.88 | +23 | 0.8281 | 0 |
 
 
 Fallbacks used (the detector's own library raised an exception on these records):
 
 - emrich2023: 1 record(s), NeuroKit2 raised IndexError; patched copy that skips windows with no candidate peaks (ltafdb/113)
-- manikandan2012: 13 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70)
-- manikandan2012: 30 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100)
+- manikandan2012: 14 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70, gudb/s11_maths)
+- manikandan2012: 35 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100, gudb/s08_hand_bike, gudb/s08_walking, gudb/s12_sitting, gudb/s14_maths, gudb/s22_hand_bike)
 
 # 10 Hz detectors and competitors, matching tolerance +/-150 ms [OFFSET-CORRECTED, ORACLE: per-record median offset removed using the reference; diagnostic only]
 
@@ -381,6 +474,7 @@ Marker offset: median of (detection - reference beat) over matched beats, test s
 | pantompkins1985 | 60.12 [55.09, 64.76] | 50.69 | 73.86 | -0 | 22.9945 | 0 |
 | hamilton2002 | 59.51 [54.54, 64.28] | 49.25 | 75.16 | -1 | 23.7837 | 0 |
 | WFDB xqrs | 59.28 [53.19, 65.60] | 43.87 | 91.37 | +0 | 0.4626 | 0 |
+| Matched filter (py-ecg-detectors) | 58.69 [54.21, 63.05] | 50.82 | 69.44 | +2 | 1.5322 | 0 |
 | elgendi2013 | 54.14 [49.17, 58.93] | 44.11 | 70.09 | +0 | 0.2300 | 0 |
 | christov2004 | 52.24 [49.31, 55.51] | 85.69 | 37.57 | -1 | 32.4825 | 0 |
 | ssf | 51.95 [45.43, 58.74] | 35.30 | 98.34 | +0 | 0.2094 | 0 |
@@ -388,11 +482,41 @@ Marker offset: median of (detection - reference beat) over matched beats, test s
 | engzeemod2012 | 43.10 [37.54, 48.22] | 28.94 | 84.46 | -0 | 27.3455 | 0 |
 
 
+## Held-out: GUDB (123 records, 4 h; nothing was tuned on it)
+
+| Detector | F1 [95% CI] | Se | PPV | marker offset (ms) | s per h of ECG | failed |
+|---|---|---|---|---|---|---|
+| MinEl (10 Hz) | 99.23 [98.77, 99.63] | 98.88 | 99.59 | +0 | 0.1658 | 0 |
+| TiTen (10 Hz) | 99.03 [98.54, 99.48] | 98.82 | 99.25 | +0 | 0.3392 | 0 |
+| Fusion (10 Hz, exploratory) | 99.75 [99.61, 99.87] | 99.67 | 99.84 | +0 | 0.4837 | 0 |
+| kalidas2017 | 99.62 [99.42, 99.78] | 99.45 | 99.80 | +0 | 1.2985 | 0 |
+| WFDB gqrs | 99.38 [99.07, 99.64] | 99.41 | 99.36 | -0 | 8.7213 | 0 |
+| elgendi2010 | 98.86 [98.25, 99.36] | 98.48 | 99.24 | +0 | 13.0770 | 0 |
+| rodrigues2021 | 98.85 [98.33, 99.28] | 98.59 | 99.12 | +0 | 4.5139 | 0 |
+| hamilton2002 | 98.84 [98.48, 99.14] | 99.06 | 98.62 | +0 | 7.8955 | 0 |
+| neurokit | 98.60 [97.74, 99.36] | 98.03 | 99.17 | -0 | 4.2662 | 0 |
+| WFDB xqrs | 98.31 [97.00, 99.34] | 99.59 | 97.07 | +0 | 2.0535 | 0 |
+| manikandan2012 | 98.26 [97.31, 99.05] | 98.54 | 97.97 | +1 | 2.1166 | 0 |
+| pantompkins1985 | 97.98 [96.70, 99.03] | 99.41 | 96.59 | +0 | 3.4083 | 0 |
+| Matched filter (py-ecg-detectors) | 97.86 [96.93, 98.62] | 98.83 | 96.91 | +0 | 0.8281 | 0 |
+| emrich2023 | 97.35 [94.95, 99.17] | 97.31 | 97.40 | +0 | 11.1666 | 0 |
+| ssf | 95.07 [91.91, 97.52] | 94.43 | 95.73 | +0 | 3.3783 | 0 |
+| Energy + find_peaks (baseline) | 94.37 [91.87, 96.50] | 92.42 | 96.40 | +0 | 0.5012 | 0 |
+| engzeemod2012 | 90.43 [87.29, 93.14] | 85.24 | 96.28 | +0 | 25.9384 | 0 |
+| christov2004 | 90.14 [87.25, 93.05] | 99.22 | 82.59 | -0 | 57.3475 | 0 |
+| khamis2016 | 85.99 [82.91, 89.26] | 97.29 | 77.04 | +0 | 16.1731 | 0 |
+| zong2003 | 84.22 [81.79, 86.60] | 98.82 | 73.38 | +0 | 64.4649 | 0 |
+| elgendi2013 | 72.42 [69.15, 75.66] | 86.41 | 62.32 | +1 | 3.1839 | 0 |
+| nabian2018 | 61.40 [54.08, 69.00] | 58.54 | 64.56 | +0 | 9.8369 | 0 |
+| gamboa2008 | 61.18 [59.62, 62.74] | 89.31 | 46.53 | -4 | 5.3751 | 0 |
+| martinez2004 | 47.69 [39.82, 56.08] | 35.63 | 72.08 | +0 | 3.0536 | 0 |
+
+
 Fallbacks used (the detector's own library raised an exception on these records):
 
 - emrich2023: 1 record(s), NeuroKit2 raised IndexError; patched copy that skips windows with no candidate peaks (ltafdb/113)
-- manikandan2012: 13 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70)
-- manikandan2012: 30 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100)
+- manikandan2012: 14 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70, gudb/s11_maths)
+- manikandan2012: 35 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100, gudb/s08_hand_bike, gudb/s08_walking, gudb/s12_sitting, gudb/s14_maths, gudb/s22_hand_bike)
 
 # 10 Hz detectors and competitors, matching tolerance +/-75 ms [OFFSET-CORRECTED, ORACLE: per-record median offset removed using the reference; diagnostic only]
 
@@ -481,17 +605,48 @@ Marker offset: median of (detection - reference beat) over matched beats, test s
 | pantompkins1985 | 53.33 [48.26, 58.42] | 44.96 | 65.52 | +0 | 22.9945 | 0 |
 | elgendi2013 | 52.64 [47.71, 57.46] | 42.89 | 68.14 | -0 | 0.2300 | 0 |
 | ssf | 51.93 [45.43, 58.74] | 35.29 | 98.30 | +0 | 0.2094 | 0 |
+| Matched filter (py-ecg-detectors) | 51.37 [47.11, 55.62] | 44.48 | 60.79 | +3 | 1.5322 | 0 |
 | martinez2004 | 48.24 [42.04, 54.35] | 33.60 | 85.51 | -0 | 0.5611 | 0 |
 | christov2004 | 44.67 [41.72, 48.05] | 73.27 | 32.12 | +0 | 32.4825 | 0 |
 | gamboa2008 | 44.29 [41.71, 46.77] | 62.58 | 34.27 | -0 | 0.8860 | 0 |
 | engzeemod2012 | 41.82 [36.33, 47.11] | 28.07 | 81.94 | +0 | 27.3455 | 0 |
 
 
+## Held-out: GUDB (123 records, 4 h; nothing was tuned on it)
+
+| Detector | F1 [95% CI] | Se | PPV | marker offset (ms) | s per h of ECG | failed |
+|---|---|---|---|---|---|---|
+| MinEl (10 Hz) | 99.12 [98.56, 99.59] | 98.77 | 99.48 | -0 | 0.1658 | 0 |
+| TiTen (10 Hz) | 98.97 [98.45, 99.44] | 98.76 | 99.18 | +0 | 0.3392 | 0 |
+| Fusion (10 Hz, exploratory) | 99.69 [99.51, 99.84] | 99.61 | 99.78 | +0 | 0.4837 | 0 |
+| kalidas2017 | 99.30 [98.88, 99.59] | 99.13 | 99.47 | +0 | 1.2985 | 0 |
+| WFDB gqrs | 99.13 [98.47, 99.60] | 99.15 | 99.10 | -0 | 8.7213 | 0 |
+| rodrigues2021 | 98.68 [97.98, 99.24] | 98.42 | 98.95 | +0 | 4.5139 | 0 |
+| neurokit | 98.49 [97.59, 99.27] | 97.92 | 99.06 | -0 | 4.2662 | 0 |
+| elgendi2010 | 98.44 [97.37, 99.24] | 98.07 | 98.82 | +0 | 13.0770 | 0 |
+| WFDB xqrs | 97.82 [96.43, 99.01] | 99.09 | 96.58 | +0 | 2.0535 | 0 |
+| emrich2023 | 97.27 [94.82, 99.09] | 97.22 | 97.31 | +0 | 11.1666 | 0 |
+| hamilton2002 | 97.07 [96.05, 97.87] | 97.28 | 96.85 | +1 | 7.8955 | 0 |
+| manikandan2012 | 97.01 [95.25, 98.48] | 97.29 | 96.73 | +0 | 2.1166 | 0 |
+| Matched filter (py-ecg-detectors) | 96.30 [95.02, 97.38] | 97.26 | 95.36 | +0 | 0.8281 | 0 |
+| pantompkins1985 | 95.95 [94.41, 97.26] | 97.35 | 94.59 | +0 | 3.4083 | 0 |
+| ssf | 95.06 [91.87, 97.52] | 94.41 | 95.71 | +0 | 3.3783 | 0 |
+| Energy + find_peaks (baseline) | 94.12 [91.50, 96.37] | 92.18 | 96.15 | +0 | 0.5012 | 0 |
+| engzeemod2012 | 89.86 [86.68, 92.68] | 84.71 | 95.68 | +0 | 25.9384 | 0 |
+| christov2004 | 88.53 [85.12, 91.71] | 97.45 | 81.11 | -0 | 57.3475 | 0 |
+| khamis2016 | 85.46 [82.30, 88.87] | 96.69 | 76.56 | -0 | 16.1731 | 0 |
+| zong2003 | 81.36 [78.93, 83.86] | 95.47 | 70.89 | -0 | 64.4649 | 0 |
+| elgendi2013 | 70.82 [67.23, 74.45] | 84.51 | 60.95 | +0 | 3.1839 | 0 |
+| nabian2018 | 61.11 [53.73, 68.67] | 58.26 | 64.25 | -0 | 9.8369 | 0 |
+| martinez2004 | 47.58 [39.73, 56.00] | 35.55 | 71.91 | +0 | 3.0536 | 0 |
+| gamboa2008 | 32.06 [30.63, 33.65] | 46.80 | 24.38 | +0 | 5.3751 | 0 |
+
+
 Fallbacks used (the detector's own library raised an exception on these records):
 
 - emrich2023: 1 record(s), NeuroKit2 raised IndexError; patched copy that skips windows with no candidate peaks (ltafdb/113)
-- manikandan2012: 13 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70)
-- manikandan2012: 30 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100)
+- manikandan2012: 14 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70, gudb/s11_maths)
+- manikandan2012: 35 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100, gudb/s08_hand_bike, gudb/s08_walking, gudb/s12_sitting, gudb/s14_maths, gudb/s22_hand_bike)
 
 # 10 Hz detectors and competitors, matching tolerance +/-40 ms [OFFSET-CORRECTED, ORACLE: per-record median offset removed using the reference; diagnostic only]
 
@@ -581,16 +736,47 @@ Marker offset: median of (detection - reference beat) over matched beats, test s
 | hamilton2002 | 48.31 [43.17, 53.69] | 39.98 | 61.01 | +1 | 23.7837 | 0 |
 | martinez2004 | 47.75 [41.52, 53.91] | 33.26 | 84.64 | -0 | 0.5611 | 0 |
 | pantompkins1985 | 45.88 [40.95, 50.94] | 38.69 | 56.38 | -1 | 22.9945 | 0 |
+| Matched filter (py-ecg-detectors) | 43.09 [38.94, 47.07] | 37.31 | 50.99 | +1 | 1.5322 | 0 |
 | engzeemod2012 | 40.93 [35.50, 46.19] | 27.47 | 80.20 | +0 | 27.3455 | 0 |
 | gamboa2008 | 39.74 [36.95, 42.41] | 56.16 | 30.75 | +0 | 0.8860 | 0 |
 | christov2004 | 32.72 [29.47, 36.58] | 53.67 | 23.53 | +0 | 32.4825 | 0 |
 
 
+## Held-out: GUDB (123 records, 4 h; nothing was tuned on it)
+
+| Detector | F1 [95% CI] | Se | PPV | marker offset (ms) | s per h of ECG | failed |
+|---|---|---|---|---|---|---|
+| MinEl (10 Hz) | 98.72 [98.11, 99.24] | 98.37 | 99.08 | -0 | 0.1658 | 0 |
+| TiTen (10 Hz) | 98.41 [97.82, 98.92] | 98.20 | 98.62 | +0 | 0.3392 | 0 |
+| Fusion (10 Hz, exploratory) | 99.45 [99.22, 99.65] | 99.37 | 99.53 | +0 | 0.4837 | 0 |
+| kalidas2017 | 99.20 [98.66, 99.57] | 99.03 | 99.37 | +0 | 1.2985 | 0 |
+| WFDB gqrs | 98.97 [98.16, 99.54] | 99.00 | 98.95 | -0 | 8.7213 | 0 |
+| rodrigues2021 | 98.61 [97.78, 99.23] | 98.34 | 98.87 | +0 | 4.5139 | 0 |
+| neurokit | 98.40 [97.46, 99.22] | 97.84 | 98.98 | -0 | 4.2662 | 0 |
+| WFDB xqrs | 97.70 [96.22, 98.95] | 98.97 | 96.47 | +0 | 2.0535 | 0 |
+| emrich2023 | 97.24 [94.80, 99.08] | 97.20 | 97.28 | +0 | 11.1666 | 0 |
+| hamilton2002 | 96.26 [95.05, 97.27] | 96.48 | 96.05 | +1 | 7.8955 | 0 |
+| manikandan2012 | 95.79 [93.58, 97.65] | 96.06 | 95.51 | -0 | 2.1166 | 0 |
+| ssf | 95.03 [91.85, 97.51] | 94.38 | 95.69 | +0 | 3.3783 | 0 |
+| Matched filter (py-ecg-detectors) | 94.86 [93.36, 96.16] | 95.80 | 93.93 | +0 | 0.8281 | 0 |
+| Energy + find_peaks (baseline) | 94.01 [91.34, 96.32] | 92.07 | 96.03 | +0 | 0.5012 | 0 |
+| elgendi2010 | 90.03 [86.93, 93.10] | 89.69 | 90.37 | +0 | 13.0770 | 0 |
+| engzeemod2012 | 89.72 [86.50, 92.54] | 84.57 | 95.53 | +0 | 25.9384 | 0 |
+| christov2004 | 86.71 [82.69, 90.42] | 95.44 | 79.44 | +0 | 57.3475 | 0 |
+| khamis2016 | 85.15 [81.90, 88.63] | 96.34 | 76.29 | -0 | 16.1731 | 0 |
+| zong2003 | 78.86 [76.16, 81.70] | 92.53 | 68.71 | -0 | 64.4649 | 0 |
+| pantompkins1985 | 77.98 [75.75, 80.18] | 79.12 | 76.87 | +0 | 3.4083 | 0 |
+| elgendi2013 | 70.39 [66.75, 74.14] | 83.99 | 60.58 | -0 | 3.1839 | 0 |
+| nabian2018 | 61.08 [53.70, 68.65] | 58.24 | 64.22 | -0 | 9.8369 | 0 |
+| martinez2004 | 47.52 [39.67, 55.97] | 35.51 | 71.83 | +0 | 3.0536 | 0 |
+| gamboa2008 | 29.34 [28.04, 30.62] | 42.82 | 22.31 | +1 | 5.3751 | 0 |
+
+
 Fallbacks used (the detector's own library raised an exception on these records):
 
 - emrich2023: 1 record(s), NeuroKit2 raised IndexError; patched copy that skips windows with no candidate peaks (ltafdb/113)
-- manikandan2012: 13 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70)
-- manikandan2012: 30 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100)
+- manikandan2012: 14 record(s), NeuroKit2 raised IndexError; patched copy without its unused index block (ltafdb/08, ltafdb/15, ltafdb/203, ltafdb/54, ltafdb/55, ltafdb/65, ltafdb/70, ltafdb/74, edb/e0127, svdb/850, qtdb/sele0405, twadb/twa68, twadb/twa70, gudb/s11_maths)
+- manikandan2012: 35 record(s), NeuroKit2 raised TypeError; patched copy without its unused index block (ltafdb/05, ltafdb/06, ltafdb/10, ltafdb/11, ltafdb/17, ltafdb/18, ltafdb/200, ltafdb/33, ltafdb/34, ltafdb/38, ltafdb/39, ltafdb/45, ltafdb/71, edb/e0104, edb/e0107, edb/e0818, mitdb/105, mitdb/213, svdb/807, svdb/841, svdb/880, svdb/886, qtdb/sel14046, qtdb/sel308, qtdb/sele0607, twadb/twa09, twadb/twa51, twadb/twa88, tele/157_185, tele/83_100, gudb/s08_hand_bike, gudb/s08_walking, gudb/s12_sitting, gudb/s14_maths, gudb/s22_hand_bike)
 
 
 tenhz 2.4.0; numpy 2.5.5.

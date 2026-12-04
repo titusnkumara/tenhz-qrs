@@ -19,15 +19,16 @@
 | Energy + find_peaks (baseline) | 98.53 | +0.95 [+0.49, +1.50] | 0.0174 | 24 / 12 / 70 | reference better |
 | pantompkins1985 | 98.39 | +1.09 [+0.26, +2.10] | 7.79e-08 | 71 / 9 / 26 | reference better |
 | hamilton2002 | 98.17 | +1.31 [+0.58, +2.22] | 6.32e-11 | 84 / 9 / 13 | reference better |
+| Matched filter (py-ecg-detectors) | 97.96 | +1.52 [+1.04, +2.02] | 2.6e-13 | 93 / 3 / 10 | reference better |
 | khamis2016 | 96.22 | +3.26 [+1.95, +4.87] | 4.76e-08 | 46 / 9 / 51 | reference better |
 | ssf | 96.12 | +3.36 [+1.79, +5.04] | 1.82e-06 | 41 / 10 / 55 | reference better |
-| engzeemod2012 | 95.63 | +3.85 [+2.48, +5.45] | 9.86e-14 | 88 / 7 / 11 | reference better |
+| engzeemod2012 | 95.63 | +3.85 [+2.48, +5.45] | 1.04e-13 | 88 / 7 / 11 | reference better |
 | christov2004 | 95.33 | +4.15 [+1.76, +6.89] | 2.49e-10 | 73 / 8 / 25 | reference better |
-| zong2003 | 90.69 | +8.80 [+6.67, +10.96] | 5.52e-14 | 87 / 6 / 13 | reference better |
-| nabian2018 | 86.26 | +13.22 [+7.95, +19.27] | 1.22e-14 | 89 / 5 / 12 | reference better |
-| elgendi2013 | 86.15 | +13.33 [+10.88, +15.89] | 3.04e-16 | 96 / 2 / 8 | reference better |
-| martinez2004 | 74.19 | +25.29 [+19.73, +31.60] | 1.21e-13 | 79 / 3 / 24 | reference better |
-| gamboa2008 | 59.46 | +40.02 [+37.85, +42.11] | 8.78e-18 | 106 / 0 / 0 | reference better |
+| zong2003 | 90.69 | +8.80 [+6.67, +10.96] | 5.81e-14 | 87 / 6 / 13 | reference better |
+| nabian2018 | 86.26 | +13.22 [+7.95, +19.27] | 1.29e-14 | 89 / 5 / 12 | reference better |
+| elgendi2013 | 86.15 | +13.33 [+10.88, +15.89] | 3.19e-16 | 96 / 2 / 8 | reference better |
+| martinez2004 | 74.19 | +25.29 [+19.73, +31.60] | 1.28e-13 | 79 / 3 / 24 | reference better |
+| gamboa2008 | 59.46 | +40.02 [+37.85, +42.11] | 9.18e-18 | 106 / 0 / 0 | reference better |
 
 ## TiTen (10 Hz) against each other detector (reference F1 99.34)
 
@@ -46,15 +47,16 @@
 | Energy + find_peaks (baseline) | 98.53 | +0.82 [+0.39, +1.29] | 0.0403 | 25 / 10 / 71 | reference better |
 | pantompkins1985 | 98.39 | +0.95 [+0.10, +1.98] | 5.6e-06 | 73 / 11 / 22 | reference better |
 | hamilton2002 | 98.17 | +1.17 [+0.44, +2.09] | 1.1e-09 | 84 / 9 / 13 | reference better |
+| Matched filter (py-ecg-detectors) | 97.96 | +1.38 [+0.90, +1.87] | 1.48e-12 | 93 / 6 / 7 | reference better |
 | khamis2016 | 96.22 | +3.12 [+1.83, +4.70] | 6.46e-08 | 48 / 5 / 53 | reference better |
 | ssf | 96.12 | +3.22 [+1.67, +4.88] | 3.78e-06 | 40 / 6 / 60 | reference better |
-| engzeemod2012 | 95.63 | +3.71 [+2.41, +5.24] | 5.35e-14 | 87 / 5 / 14 | reference better |
+| engzeemod2012 | 95.63 | +3.71 [+2.41, +5.24] | 5.63e-14 | 87 / 5 / 14 | reference better |
 | christov2004 | 95.33 | +4.01 [+1.66, +6.74] | 3.21e-09 | 76 / 8 / 22 | reference better |
-| zong2003 | 90.69 | +8.66 [+6.53, +10.82] | 1.69e-13 | 90 / 6 / 10 | reference better |
-| nabian2018 | 86.26 | +13.08 [+7.85, +19.12] | 1.65e-14 | 90 / 3 / 13 | reference better |
-| elgendi2013 | 86.15 | +13.19 [+10.72, +15.73] | 5.39e-16 | 94 / 3 / 9 | reference better |
-| martinez2004 | 74.19 | +25.15 [+19.64, +31.44] | 2.86e-13 | 78 / 0 / 28 | reference better |
-| gamboa2008 | 59.46 | +39.89 [+37.68, +41.99] | 8.78e-18 | 106 / 0 / 0 | reference better |
+| zong2003 | 90.69 | +8.66 [+6.53, +10.82] | 1.79e-13 | 90 / 6 / 10 | reference better |
+| nabian2018 | 86.26 | +13.08 [+7.85, +19.12] | 1.74e-14 | 90 / 3 / 13 | reference better |
+| elgendi2013 | 86.15 | +13.19 [+10.72, +15.73] | 5.64e-16 | 94 / 3 / 9 | reference better |
+| martinez2004 | 74.19 | +25.15 [+19.64, +31.44] | 3.03e-13 | 78 / 0 / 28 | reference better |
+| gamboa2008 | 59.46 | +39.89 [+37.68, +41.99] | 9.18e-18 | 106 / 0 / 0 | reference better |
 
 ## Fusion (10 Hz, exploratory) against each other detector (reference F1 99.70)
 
@@ -73,13 +75,14 @@
 | Energy + find_peaks (baseline) | 98.53 | +1.18 [+0.60, +1.79] | 0.000599 | 27 / 7 / 72 | reference better |
 | pantompkins1985 | 98.39 | +1.31 [+0.53, +2.27] | 3.47e-09 | 77 / 9 / 20 | reference better |
 | hamilton2002 | 98.17 | +1.53 [+0.87, +2.37] | 3.13e-12 | 85 / 7 / 14 | reference better |
+| Matched filter (py-ecg-detectors) | 97.96 | +1.74 [+1.34, +2.22] | 6.3e-16 | 97 / 2 / 7 | reference better |
 | khamis2016 | 96.22 | +3.48 [+2.10, +5.16] | 1.19e-08 | 51 / 5 / 50 | reference better |
 | ssf | 96.12 | +3.58 [+1.92, +5.33] | 1.47e-07 | 43 / 3 / 60 | reference better |
 | engzeemod2012 | 95.63 | +4.07 [+2.65, +5.67] | 4.98e-15 | 90 / 1 / 15 | reference better |
 | christov2004 | 95.33 | +4.37 [+2.02, +7.10] | 3.13e-12 | 76 / 4 / 26 | reference better |
 | zong2003 | 90.69 | +9.02 [+6.90, +11.19] | 4.76e-15 | 92 / 5 / 9 | reference better |
 | nabian2018 | 86.26 | +13.44 [+8.16, +19.57] | 3.4e-15 | 91 / 1 / 14 | reference better |
-| elgendi2013 | 86.15 | +13.55 [+11.01, +16.14] | 3.74e-16 | 96 / 0 / 10 | reference better |
+| elgendi2013 | 86.15 | +13.55 [+11.01, +16.14] | 3.92e-16 | 96 / 0 / 10 | reference better |
 | martinez2004 | 74.19 | +25.51 [+19.94, +31.91] | 1.95e-13 | 79 / 0 / 27 | reference better |
-| gamboa2008 | 59.46 | +40.25 [+38.19, +42.30] | 8.78e-18 | 106 / 0 / 0 | reference better |
+| gamboa2008 | 59.46 | +40.25 [+38.19, +42.30] | 9.18e-18 | 106 / 0 / 0 | reference better |
 

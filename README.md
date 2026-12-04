@@ -88,7 +88,7 @@ Top 7 of 24 detectors (all are shown in Figure 1). Beats are matched within ±15
 | emrich2023 | 99.35 | 98.27 | 74.93 | 97.35 | 4.5 / 9.6 | 107× |
 | WFDB `gqrs` | 99.04 | 97.37 | 95.30 | 99.41 | 4.7 / 9.9 | 317× |
 
-On `TELE` two competitors outside this top 7 score higher than `Fusion`: neurokit 96.24 and khamis2016 96.05 (the detector written for this database). Neither difference, nor the one to WFDB `gqrs` (95.30), is significant. The matched filter (py-ecg-detectors) has no `TELE` result.
+On `TELE` two competitors outside this top 7 score higher than `Fusion`: neurokit 96.24 and khamis2016 96.05 (the detector written for this database). Neither difference, nor the one to WFDB `gqrs` (95.30), is significant. The matched filter (py-ecg-detectors) scores 59.83 on `TELE`, 97.58 on `LTAFDB` and 98.16 on `GUDB`; `Fusion` is significantly better on `TELE` (+35.6 [31.2, 40.2]) and on `GUDB` (+1.6 [1.0, 2.4]).
 
 **Figure 1:** all 24 detectors.
 - **A:** F1 on each of the 10 databases and the pooled test set.
@@ -101,7 +101,7 @@ On `TELE` two competitors outside this top 7 score higher than `Fusion`: neuroki
 
 **Figure 2:**
 - **A:** test F1 against runtime.
-- **B:** paired F1 difference between `Fusion` and each other detector, with 95% bootstrap confidence intervals, on the test set (274 recordings) and on the three held-out databases with equal weight per database (`LTAFDB`, `TELE`, `GUDB`; 457 recordings; `scripts/heldout_combined.py`). Held out, `Fusion` scores 98.08 and is significantly better than 21 of 22 detectors, tied with neurokit (97.86). Weighted per record instead, `TELE`'s 250 short recordings dominate and `Fusion` ranks third behind neurokit and WFDB `gqrs` ([results/heldout_240](results/heldout_240/weightings.csv)).
+- **B:** paired F1 difference between `Fusion` and each other detector, with 95% bootstrap confidence intervals, on the test set (274 recordings) and on the three held-out databases with equal weight per database (`LTAFDB`, `TELE`, `GUDB`; 457 recordings; `scripts/heldout_combined.py`). Held out, `Fusion` scores 98.08 and is significantly better than 22 of 23 detectors, tied with neurokit (97.86). Weighted per record instead, `TELE`'s 250 short recordings dominate and `Fusion` ranks third behind neurokit and WFDB `gqrs` ([results/heldout_240](results/heldout_240/weightings.csv)).
 
 <p align="center">
   <img src="figures/fig_speed_accuracy_cleansweep.png" alt="Speed-accuracy trade-off and paired comparison" width="100%">
@@ -113,10 +113,50 @@ On `TELE` two competitors outside this top 7 score higher than `Fusion`: neuroki
   <img src="figures/fig_nstdb_snr.png" alt="F1 against noise level on NSTDB" width="100%">
 </p>
 
+### Robustness across databases
+
+How far does each detector fall behind the best competitor, database by database? On each of the eight databases that were not used for tuning (`EDB`, `NSRDB`, `QTDB`, `TWADB`, `NSTDB`, `LTAFDB`, `TELE`, `GUDB`), a detector's loss is the F1 of the best of the 21 competitors (the three 10 Hz detectors are not part of the reference) minus its own F1; a negative loss means it beat every competitor. Detectors are ranked by their mean loss over the eight databases (equal weight per database). The worst loss shows the largest single failure. F1 at ±150 ms, pooled over the records of each database.
+
+| Rank | Detector | Mean loss | Worst loss (database) | Records with F1 < 50% (%) |
+| ---: | :--- | ---: | ---: | ---: |
+| 1 | **Fusion (10 Hz)** | -0.05 | 0.84 (TELE) | 0.8 |
+| 2 | **MinEl (10 Hz)** | 0.40 | 2.04 (TELE) | 0.6 |
+| 3 | **TiTen (10 Hz)** | 0.82 | 5.42 (TELE) | 1.1 |
+| 4 | WFDB gqrs | 1.24 | 6.32 (NSTDB) | 0.2 |
+| 5 | neurokit | 1.30 | 6.73 (NSRDB) | 0.5 |
+| 6 | manikandan2012 | 1.83 | 6.28 (TELE) | 1.4 |
+| 7 | elgendi2010 | 3.10 | 8.21 (NSRDB) | 0.6 |
+| 8 | emrich2023 | 3.17 | 21.31 (TELE) | 4.7 |
+| 9 | rodrigues2021 | 3.29 | 11.17 (TELE) | 0.7 |
+| 10 | Energy + find_peaks | 3.95 | 7.62 (TELE) | 2.2 |
+| 11 | kalidas2017 | 4.75 | 34.25 (TELE) | 7.6 |
+| 12 | hamilton2002 | 5.14 | 36.87 (TELE) | 6.7 |
+| 13 | WFDB xqrs | 5.19 | 37.08 (TELE) | 7.0 |
+| 14 | pantompkins1985 | 5.63 | 36.26 (TELE) | 7.7 |
+| 15 | khamis2016 | 6.16 | 13.71 (GUDB) | 1.3 |
+| 16 | Matched filter (py-ecg) | 9.55 | 36.41 (TELE) | 10.3 |
+| 17 | zong2003 | 12.44 | 18.05 (NSRDB) | 0.7 |
+| 18 | engzeemod2012 | 12.83 | 53.31 (TELE) | 14.0 |
+| 19 | nabian2018 | 15.27 | 38.17 (GUDB) | 13.0 |
+| 20 | christov2004 | 16.66 | 44.01 (TELE) | 15.9 |
+| 21 | ssf | 17.06 | 44.29 (TELE) | 20.5 |
+| 22 | elgendi2013 | 18.21 | 42.32 (TELE) | 12.1 |
+| 23 | martinez2004 | 33.60 | 52.88 (GUDB) | 43.9 |
+| 24 | gamboa2008 | 43.85 | 50.72 (NSRDB) | 36.7 |
+
+95% bootstrap rank intervals (1,000 resamples of records within each database, `scripts/robustness_ranking.py`): the top three keep ranks 1, 2 and 3; `WFDB gqrs` and neurokit are 4 to 5; manikandan2012 is 6; elgendi2010, emrich2023 and rodrigues2021 are 7 to 9; the energy baseline is 9 to 11. Ranked by the worst loss instead, the first three are the same and the energy baseline is 7th (6 to 8). `TELE` is the worst database for 16 of the 24 detectors. The spread of F1 across databases is in the CSV but is not used for ranking, because a detector that is uniformly poor has a small spread.
+
+<p align="center">
+  <img src="figures/fig_robustness_ranking.png" alt="F1 points lost to the best competitor on each unseen database" width="85%">
+</p>
+
+Data: `results/robustness_240/` (`robustness_ranking.csv`, `robustness_gap_by_db.csv`, `per_record.csv.gz`). Reproduce with `python scripts/robustness_ranking.py --results results/robustness_240 --out results/robustness_240` (a few seconds; no benchmark run needed).
+
 ### Notes on the competing detectors
 
 All competing detectors run on the same single lead at its native sampling rate. NeuroKit2 methods use the NeuroKit2 cleaning method of the same name where one exists, and `neurokit` cleaning otherwise.
 
+- **Matched filter (py-ecg-detectors):** the package has stock templates for 250 and 360 Hz only; for other sampling rates its 250 Hz template is resampled to the record's rate (`scripts/competitors.py`). Its `TELE` and `GUDB` results are in `results/matched_filter_240/` and were added to the tables after the first 2.4.0 run (`py-ecg-detectors==1.3.5`).
 - **`ssf`:** NeuroKit2's default threshold finds no beats in ECG given in mV. The threshold is set to 600 (mV/s)², chosen on the training databases with `scripts/tune_ssf.py`.
 - **NeuroKit2 errors:** the installed NeuroKit2 0.3.0 raises on some records for two methods, `manikandan2012` (41 records) and `emrich2023` (1 record, `LTAFDB` 113, which has a flat stretch of signal). Those records are re-run with patched copies of the two functions in `scripts/competitors.py`; every other record uses the installed code unchanged.
 
